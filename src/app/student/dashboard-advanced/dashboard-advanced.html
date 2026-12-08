@@ -1,12 +1,15 @@
 @if (student(); as s) {
   <div class="dashboard-advanced-page">
     <app-verify-email-banner />
+    <app-subscription-banner (renewRequested)="startRenewal()" />
 
     <section class="welcome-banner">
       <div class="banner-copy">
-        <span class="eyebrow">Level {{ level }} · Rising</span>
+        @if (currentLevel(); as lvl) {
+          <span class="eyebrow">Level {{ lvl.number }} · {{ lvl.trackName }}</span>
+        }
         <h1>Back at it, {{ s.firstName }}</h1>
-        <p>You're {{ xpToNextLevel }} XP off Level {{ level + 1 }}. One module today closes the gap.</p>
+        <p>{{ levelSubtitle() }}</p>
         <div class="banner-actions">
           <button type="button" class="btn-resume" (click)="notifyComingSoon()">▷ Resume module</button>
           <button type="button" class="btn-challenge" (click)="notifyComingSoon()">Daily challenge</button>
@@ -92,6 +95,9 @@
                   ▷ {{ buttonLabel(module) }}
                 }
               </button>
+              @if (module.alsoLevelLocked) {
+                <small class="lock-note">Opens once you finish the previous level.</small>
+              }
             </div>
           }
         </div>
@@ -102,4 +108,13 @@
   @if (payingModule(); as m) {
     <app-payment-modal [email]="s.email" [moduleId]="m.id" [moduleTitle]="m.title" [bundleCandidates]="bundleCandidates()" (closed)="payingModule.set(null)" (paid)="onPaymentSuccess()" />
   }
+}
+
+@if (renewing() && student(); as s) {
+  <app-payment-modal
+    [email]="s.email"
+    [bundleCandidates]="renewalCandidates()"
+    (closed)="renewing.set(false)"
+    (paid)="onRenewed()"
+  />
 }

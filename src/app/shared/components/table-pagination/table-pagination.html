@@ -1,0 +1,13 @@
+@if (totalPages() > 1) {
+  <nav class="tp" aria-label="Table pagination">
+    <span class="tp-range">
+      Showing <strong>{{ rangeStart() }}–{{ rangeEnd() }}</strong> of {{ totalItems() }} {{ itemLabel() }}
+    </span>
+
+    <div class="tp-controls">
+      <button type="button" class="tp-btn" [disabled]="!canPrev()" (click)="prev()">← Prev</button>
+      <span class="tp-page">Page {{ page() }} of {{ totalPages() }}</span>
+      <button type="button" class="tp-btn" [disabled]="!canNext()" (click)="next()">Next →</button>
+    </div>
+  </nav>
+}

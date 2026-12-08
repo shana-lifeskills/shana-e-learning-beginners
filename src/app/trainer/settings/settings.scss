@@ -1,0 +1,365 @@
+@use '../../../assets/styles/variables' as v;
+@use '../../../assets/styles/mixins' as m;
+
+.settings-page {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 2rem 2.5rem 4rem;
+}
+
+.page-head {
+  margin-bottom: 1.5rem;
+}
+
+.back-link {
+  font-weight: 800;
+  color: v.$color-navy-text;
+  text-decoration: none;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+h1 {
+  @include m.playful-heading;
+  color: v.$color-navy-text;
+  font-size: 1.4rem;
+  margin: 0;
+}
+
+.loading-copy { font-weight: 600; color: rgba(43, 45, 66, 0.6); }
+
+.panel {
+  background: v.$color-white;
+  border-radius: v.$border-radius;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 12px rgba(15, 23, 32, 0.06);
+}
+
+.panel-head {
+  margin-bottom: 1.25rem;
+
+  h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: v.$color-navy-text;
+  }
+
+  p {
+    margin: 0;
+    max-width: 44rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: rgba(43, 45, 66, 0.65);
+  }
+}
+
+.readonly-note,
+.dirty-note {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: v.$border-radius-sm;
+  background: color-mix(in srgb, v.$color-sunshine 18%, white);
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: v.$color-navy-text;
+}
+
+.dirty-note { margin: 1rem 0 0; }
+
+.group-title {
+  margin: 1.4rem 0 0.6rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 800;
+  color: rgba(43, 45, 66, 0.5);
+}
+
+.price-row {
+  display: grid;
+  grid-template-columns: 1fr 11rem 12rem;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid v.$color-cream-bg;
+
+  &:last-of-type { border-bottom: none; }
+
+  @media (max-width: 48rem) {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+}
+
+.price-label {
+  strong { display: block; color: v.$color-navy-text; font-size: 0.95rem; }
+  small { display: block; margin-top: 0.15rem; color: rgba(43, 45, 66, 0.55); font-size: 0.78rem; }
+}
+
+.price-input {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  .currency {
+    font-weight: 800;
+    color: rgba(43, 45, 66, 0.55);
+    font-size: 0.9rem;
+  }
+
+  input {
+    width: 100%;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    padding: 0.5rem 0.7rem;
+    border: 2px solid rgba(v.$color-navy-text, 0.12);
+    border-radius: v.$border-radius-sm;
+    background: v.$color-white;
+    color: v.$color-navy-text;
+    box-sizing: border-box;
+
+    &:focus {
+      outline: none;
+      border-color: color-mix(in srgb, v.$color-leaf 55%, white);
+    }
+
+    &:disabled { background: v.$color-cream-bg; opacity: 0.7; }
+  }
+}
+
+.price-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.78rem;
+
+  .changed { color: rgba(43, 45, 66, 0.55); font-weight: 600; }
+}
+
+.link-btn {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.78rem;
+  color: color-mix(in srgb, v.$color-leaf 65%, v.$color-navy-text);
+  cursor: pointer;
+  text-decoration: underline;
+
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+.error-copy {
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: color-mix(in srgb, v.$color-bubble-pink 70%, v.$color-navy-text);
+}
+
+.panel-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  margin-top: 1.3rem;
+}
+
+.saved-note {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: color-mix(in srgb, v.$color-leaf 60%, v.$color-navy-text);
+}
+
+.primary-btn {
+  border: none;
+  background: v.$color-leaf;
+  color: v.$color-white;
+  font-weight: 800;
+  font-size: 0.88rem;
+  padding: 0.65rem 1.4rem;
+  border-radius: v.$border-radius-pill;
+  cursor: pointer;
+
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+}
+
+.preview-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    text-align: left;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 800;
+    color: rgba(43, 45, 66, 0.5);
+    padding: 0.6rem 0.8rem;
+    border-bottom: 2px solid v.$color-cream-bg;
+  }
+
+  td {
+    padding: 0.7rem 0.8rem;
+    border-bottom: 1px solid v.$color-cream-bg;
+    font-size: 0.9rem;
+    color: v.$color-navy-text;
+    font-variant-numeric: tabular-nums;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  .amount { font-weight: 800; }
+  .muted { color: rgba(43, 45, 66, 0.4); }
+}
+
+.saving {
+  font-weight: 800;
+  color: color-mix(in srgb, v.$color-leaf 60%, v.$color-navy-text);
+}
+
+/* A longer plan priced above the monthly rate times its length isn't a
+   saving at all — say so plainly rather than showing a negative discount. */
+.overpriced {
+  font-weight: 700;
+  color: color-mix(in srgb, v.$color-bubble-pink 65%, v.$color-navy-text);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: rgba(43, 45, 66, 0.6);
+
+  .art { font-size: 2.5rem; display: block; margin-bottom: 0.5rem; }
+}
+
+/* --- Subscription catalogue ------------------------------------------- */
+
+.plan-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    text-align: left;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 800;
+    color: rgba(43, 45, 66, 0.5);
+    padding: 0.6rem 0.8rem;
+    border-bottom: 2px solid v.$color-cream-bg;
+  }
+
+  td {
+    padding: 0.7rem 0.8rem;
+    border-bottom: 1px solid v.$color-cream-bg;
+    font-size: 0.9rem;
+    color: v.$color-navy-text;
+    font-variant-numeric: tabular-nums;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  td strong { display: block; }
+  td small { display: block; font-size: 0.72rem; color: rgba(43, 45, 66, 0.5); }
+  .amount { font-weight: 800; }
+
+  /* Retired plans stay listed — they're still named by historical payments
+     — but shouldn't read as part of the live catalogue. */
+  .retired td { opacity: 0.55; }
+}
+
+.row-actions {
+  text-align: right;
+  white-space: nowrap;
+
+  .link-btn + .link-btn { margin-left: 0.7rem; }
+  .danger { color: color-mix(in srgb, v.$color-bubble-pink 70%, v.$color-navy-text); }
+}
+
+.plan-form {
+  margin-top: 1.2rem;
+  padding: 1.1rem;
+  border-radius: v.$border-radius-sm;
+  background: v.$color-cream-bg;
+
+  h3 {
+    margin: 0 0 0.8rem;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: v.$color-navy-text;
+  }
+}
+
+.plan-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.9rem;
+
+  label { display: block; }
+
+  span {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: rgba(43, 45, 66, 0.5);
+    margin-bottom: 0.25rem;
+  }
+
+  input {
+    width: 100%;
+    font: inherit;
+    font-size: 0.9rem;
+    padding: 0.5rem 0.7rem;
+    border: 2px solid rgba(v.$color-navy-text, 0.12);
+    border-radius: v.$border-radius-sm;
+    background: v.$color-white;
+    color: v.$color-navy-text;
+    box-sizing: border-box;
+
+    &:focus { outline: none; border-color: color-mix(in srgb, v.$color-leaf 55%, white); }
+  }
+
+  small {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.7rem;
+    color: rgba(43, 45, 66, 0.5);
+  }
+}
+
+.plan-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.retire-confirm {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: v.$border-radius-sm;
+  background: color-mix(in srgb, v.$color-sunshine 16%, white);
+  border: 1.5px solid color-mix(in srgb, v.$color-sunshine 40%, white);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: v.$color-navy-text;
+
+  strong { display: block; }
+
+  .warn { display: block; font-weight: 700; }
+
+  .confirm-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.8rem;
+    margin-top: 0.7rem;
+  }
+}

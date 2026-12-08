@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map, of, shareReplay, tap } from 'rxjs';
+import { Observable, catchError, map, of, shareReplay, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { DatabaseService } from './database.service';
 import { COLLECTIONS } from './collections';
@@ -58,6 +58,9 @@ export class ModuleService {
     return this.allModules$;
   }
 
+  /** Modules held only in this browser — now just the ones an admin built in
+   *  the module editor, which still writes locally (see createModule). The
+   *  curriculum itself is no longer seeded into the browser at all. */
   private localOnlyModules(): Module[] {
     return this.db.getAll<Module>(COLLECTIONS.modules);
   }
@@ -66,22 +69,36 @@ export class ModuleService {
     return this.fetchAllModules().pipe(
       map((fetched) => {
         const fetchedIds = new Set(fetched.map((m) => m.id));
-        const localOnly = this.localOnlyModules().filter((m) => !fetchedIds.has(m.id));
-        return [...fetched, ...localOnly];
+        const local = this.localOnlyModules();
+
+        // Anything the backend also knows about is a leftover from when the
+        // curriculum was seeded into the browser. It can only shadow the real
+        // thing — including resurrecting a module the backend has since
+        // archived — so it's cleared out the first time we see it. The module
+        // editor never writes over a backend id, so nothing authored is lost.
+        const stale = local.filter((m) => fetchedIds.has(m.id));
+        if (stale.length) {
+          this.db.removeWhere<Module>(COLLECTIONS.modules, (m) => fetchedIds.has(m.id));
+        }
+
+        return [...fetched, ...local.filter((m) => !fetchedIds.has(m.id))];
       })
     );
   }
 
   getModuleById(id: string): Observable<Module | undefined> {
-    const local = this.db.getById<Module>(COLLECTIONS.modules, id);
-    if (local) return of(local);
-
     const cached = this.detailCache.get(id);
     if (cached) return of(cached);
 
+    // Backend first, local only as a fallback. The other way round meant a
+    // browser that had been seeded served its own stale copy of a module and
+    // never asked the backend — so a published content edit was invisible
+    // there. Local now only answers for modules the backend doesn't have,
+    // i.e. ones created in the module editor.
     return this.http.get<Module>(`${this.apiUrl}/${id}`, { withCredentials: true }).pipe(
       tap((module) => this.detailCache.set(id, module)),
-      map((module) => module as Module | undefined)
+      map((module) => module as Module | undefined),
+      catchError(() => of(this.db.getById<Module>(COLLECTIONS.modules, id) ?? undefined))
     );
   }
 

@@ -5,9 +5,10 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { SidekickService } from '../../core/services/sidekick.service';
 import { FriendlyAlert } from '../../shared/components/friendly-alert/friendly-alert';
-import { AgeGroup, ROLE_HOME_PATH } from '../../core/models/user.model';
+import { AgeGroup, ROLE_HOME_PATH, Student } from '../../core/models/user.model';
+import { calculateAge, deriveAgeGroup } from '../../auth/age-group';
 
-const STEP_LABELS = ["Child's Info", 'Parent & Login', 'Program Interest', 'Tell Us More', 'Terms & Submit'] as const;
+const STEP_LABELS = ["Child's Info", 'Parent/Guardian', 'Program Interest', 'Tell Us More', 'Terms & Submit'] as const;
 
 /** 10 digits starting with 0 (e.g. 0244090168), or the same number with
  *  the 233 country code in place of the leading 0 (12 digits) — no '+',
@@ -46,53 +47,29 @@ const ENROL_PROGRAMS: { id: string; label: string; description: string }[] = [
   { id: 'soft-skills', label: 'Soft Skills', description: 'Confidence, public speaking, empathy, integrity, etc.' },
 ];
 
-/** 3–9 → beginner, 10–17 → advanced — matches the ranges in AGE_GROUPS. */
-function deriveAgeGroup(age: number): AgeGroup {
-  return age <= 9 ? 'beginner' : 'advanced';
-}
-
-/** Age in whole years as of today, accounting for whether this year's
- *  birthday has happened yet — null for an unparseable/future date. */
-function calculateAge(dateOfBirth: string): number | null {
-  const dob = new Date(dateOfBirth);
-  if (Number.isNaN(dob.getTime())) return null;
-
-  const today = new Date();
-  let age = today.getFullYear() - dob.getFullYear();
-  const hasHadBirthdayThisYear =
-    today.getMonth() > dob.getMonth() || (today.getMonth() === dob.getMonth() && today.getDate() >= dob.getDate());
-  if (!hasHadBirthdayThisYear) age -= 1;
-
-  return age >= 0 ? age : null;
-}
-
-/** The real child-registration form (child info, parent/guardian contact,
- *  program interest, needs assessment, terms) — a self-contained wizard
- *  that owns its own submit/navigate, same as other smart-form components
- *  in this app (ModuleEditor, CoachAssignments, etc). Only rendered by
- *  Signup when the beginner/advanced tab is selected. */
+/**
+ * The child-registration form (child info, parent/guardian contact, program
+ * interest, needs assessment, terms), collected *after* the student's first
+ * payment rather than at signup — signup asks only for a name, email,
+ * password and date of birth, so nobody fills in a long form before they've
+ * decided to buy anything.
+ *
+ * It no longer creates the account, so there are no email/password fields
+ * here; it completes the profile of whoever is already signed in. Name and
+ * date of birth are prefilled from what signup captured.
+ */
 @Component({
-  selector: 'app-student-signup-stepper',
+  selector: 'app-onboarding',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, FriendlyAlert],
-  templateUrl: './student-signup-stepper.html',
-  styleUrl: './student-signup-stepper.scss',
+  templateUrl: './onboarding.html',
+  styleUrl: './onboarding.scss',
 })
-export class StudentSignupStepper {
+export class Onboarding {
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
   private router = inject(Router);
   private sidekick = inject(SidekickService);
-
-  /** Which tile (Beginner/Advanced) the student clicked on the account-type
-   *  picker, one level up in Signup — compared against the age-derived
-   *  group so a contradiction (e.g. clicked Beginner, entered age 14) is
-   *  flagged instead of silently overridden. */
-  readonly selectedAccountType = input<'beginner' | 'advanced'>('beginner');
-  /** Emitted when the student accepts the age-derived tier instead —
-   *  Signup re-selects that tile (see chooseAccountType), keeping this
-   *  component instance (and everything already filled in) intact. */
-  readonly accountTypeChange = output<'beginner' | 'advanced'>();
 
   readonly stepLabels = STEP_LABELS;
   readonly hearAboutOptions = HEAR_ABOUT_OPTIONS;
@@ -101,7 +78,6 @@ export class StudentSignupStepper {
   readonly currentStep = signal(0);
   readonly submitting = signal(false);
   readonly errorMessage = signal('');
-  readonly showPassword = signal(false);
   readonly selectedHearAbout = signal<Set<string>>(new Set());
 
   readonly form = this.fb.nonNullable.group({
@@ -116,12 +92,10 @@ export class StudentSignupStepper {
     school: ['', Validators.required],
     gradeClass: ['', Validators.required],
     country: ['', Validators.required],
-    // Step 1 — Parent/Guardian & Login
+    // Step 1 — Parent/Guardian (the login half moved to signup)
     parentGuardianName: ['', Validators.required],
     parentPhone: ['', [Validators.required, ghanaPhoneValidator]],
     parentWhatsapp: ['', [Validators.required, ghanaPhoneValidator]],
-    email: ['', [Validators.required, strictEmailValidator]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
     // Step 2 — Program Interest — pre-selected since Soft Skills is the only
     // program on offer right now (see ENROL_PROGRAMS).
     enrolProgram: ['soft-skills', Validators.required],
@@ -142,16 +116,6 @@ export class StudentSignupStepper {
     return age && age >= 3 && age <= 17 ? deriveAgeGroup(age) : null;
   });
 
-  readonly ageGroupMismatch = computed(() => {
-    const derived = this.derivedAgeGroup();
-    return derived !== null && derived !== this.selectedAccountType();
-  });
-
-  acceptDerivedAgeGroup(): void {
-    const derived = this.derivedAgeGroup();
-    if (derived) this.accountTypeChange.emit(derived);
-  }
-
   constructor() {
     // Prefill Age from the entered Date of birth — still freely editable
     // afterward in case the exact birthdate isn't known.
@@ -159,6 +123,19 @@ export class StudentSignupStepper {
       const age = calculateAge(dob);
       if (age !== null) this.form.controls.age.setValue(age);
     });
+
+    // Signup already took a name and a date of birth; asking for them again
+    // on the next screen reads as the form having lost them. The name is
+    // still editable here, since signup splits one free-text field on the
+    // first space and that isn't always the real first name/surname.
+    const user = this.auth.currentUser();
+    if (user) {
+      this.form.patchValue({
+        firstName: user.firstName ?? '',
+        surname: user.lastName ?? '',
+        dateOfBirth: (user as Student).dateOfBirth ?? '',
+      });
+    }
   }
 
   toggleHearAbout(id: string): void {
@@ -172,16 +149,12 @@ export class StudentSignupStepper {
     return this.selectedHearAbout().has(id);
   }
 
-  togglePasswordVisibility(): void {
-    this.showPassword.update((show) => !show);
-  }
-
   private stepControlNames(step: number): string[] {
     switch (step) {
       case 0:
         return ['firstName', 'surname', 'gender', 'dateOfBirth', 'age', 'school', 'gradeClass', 'country'];
       case 1:
-        return ['parentGuardianName', 'parentPhone', 'parentWhatsapp', 'email', 'password'];
+        return ['parentGuardianName', 'parentPhone', 'parentWhatsapp'];
       case 2:
         return ['enrolProgram'];
       case 3:
@@ -209,19 +182,13 @@ export class StudentSignupStepper {
    *  flagged problem (a field error, or step 0's age/tab mismatch) can't
    *  be clicked past. */
   canAdvance(step: number): boolean {
-    if (!this.isStepValid(step)) return false;
-    if (step === 0 && this.ageGroupMismatch()) return false;
-    return true;
+    return this.isStepValid(step);
   }
 
   next(): void {
     if (!this.isStepValid(this.currentStep())) {
       this.stepControlNames(this.currentStep()).forEach((name) => this.form.controls[name as keyof typeof this.form.controls].markAsTouched());
       this.errorMessage.set('A few boxes still need filling in before moving on.');
-      return;
-    }
-    if (this.currentStep() === 0 && this.ageGroupMismatch()) {
-      this.errorMessage.set('Please resolve the age/tab mismatch above before moving on.');
       return;
     }
     this.errorMessage.set('');
@@ -252,14 +219,13 @@ export class StudentSignupStepper {
     const hearAbout = [...this.selectedHearAbout()];
 
     this.auth
-      .register({
+      .completeOnboarding({
         firstName: raw.firstName,
         lastName: raw.surname,
-        email: raw.email,
-        password: raw.password,
-        role: 'student',
+        // The date of birth may have been corrected here, so the tier is
+        // re-derived rather than left at whatever signup worked out.
         ageGroup: deriveAgeGroup(age),
-        studentProfile: {
+        profile: {
           middleName: raw.middleName || undefined,
           preferredName: raw.preferredName || undefined,
           gender: raw.gender as 'male' | 'female',
@@ -282,6 +248,7 @@ export class StudentSignupStepper {
       .subscribe({
         next: (user) => {
           this.submitting.set(false);
+          this.sidekick.say(`All set, ${user.firstName}! Let's get started. 🎉`, 'wave', 4000);
           this.router.navigate([ROLE_HOME_PATH[user.role]]);
         },
         error: (err: Error) => {

@@ -1,0 +1,45 @@
+<div class="ooo">
+  <div class="ooo-head">
+    <h2 class="ooo-title">{{ step().title }}</h2>
+    <p class="ooo-intro">{{ step().intro }}</p>
+    <p class="ooo-progress">{{ solvedCount() }} / {{ total() }} rounds</p>
+  </div>
+
+  @if (round(); as r) {
+    <p class="ooo-question">{{ r.question }}</p>
+
+    <div class="ooo-grid">
+      @for (option of r.options; track option.id) {
+        <button
+          type="button"
+          class="ooo-option"
+          [class.ooo-option--wrong]="wrongId() === option.id"
+          [class.ooo-option--correct]="revealed() && option.id === r.oddOptionId"
+          [class.ooo-option--dimmed]="revealed() && option.id !== r.oddOptionId"
+          [disabled]="revealed()"
+          (click)="choose(option.id)"
+        >
+          <span class="ooo-icon" aria-hidden="true">{{ option.icon }}</span>
+          <span class="ooo-label">{{ option.label }}</span>
+        </button>
+      }
+    </div>
+
+    @if (revealed()) {
+      <div class="ooo-because">
+        <p>{{ r.because }}</p>
+        <button type="button" class="ooo-next" (click)="next()">
+          {{ roundIndex() + 1 === total() ? 'See results →' : 'Next round →' }}
+        </button>
+      </div>
+    }
+  } @else {
+    <div class="ooo-done">
+      <span class="ooo-done-icon" aria-hidden="true">🎉</span>
+      <p>You spotted every odd one out!</p>
+      <button type="button" class="ooo-continue" (click)="finish()">{{ step().completeLabel }}</button>
+    </div>
+  }
+
+  <p class="ooo-parent">{{ step().parentNote }}</p>
+</div>

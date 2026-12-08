@@ -1,0 +1,145 @@
+@use '../../../assets/styles/variables' as v;
+
+/* ---- Word builder / spelling scramble (wbg) ---- */
+$wbg-ink: #2b2f3a;
+$wbg-slot: #eef1f6;
+$wbg-accent: #3b6fdc;
+$wbg-wrong: #e0526b;
+
+.wbg {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem clamp(0.75rem, 3vw, 1.5rem) 2.5rem;
+  text-align: center;
+}
+
+.wbg-title {
+  font-weight: 800;
+  color: $wbg-ink;
+  margin-bottom: 0.25rem;
+}
+
+.wbg-intro {
+  font-size: 0.9rem;
+  color: rgba($wbg-ink, 0.75);
+  margin-bottom: 0.4rem;
+}
+
+.wbg-progress {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: $wbg-accent;
+  margin-bottom: 1.25rem;
+}
+
+.wbg-cue {
+  font-size: 3.5rem;
+  line-height: 1;
+  margin-bottom: 0.75rem;
+}
+
+.wbg-slots {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.wbg-slot {
+  width: 2.6rem;
+  height: 3rem;
+  border: 2px dashed rgba($wbg-ink, 0.25);
+  border-radius: 0.6rem;
+  background: $wbg-slot;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: $wbg-ink;
+  cursor: default;
+
+  &--filled {
+    border-style: solid;
+    border-color: $wbg-accent;
+    background: v.$color-white;
+    cursor: pointer;
+  }
+}
+
+.wbg-board--wrong .wbg-slot {
+  border-color: $wbg-wrong;
+  animation: wbg-shake 0.4s;
+}
+
+@keyframes wbg-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* Respect a reduced-motion preference — the colour change still carries the
+   "that's wrong" signal without the shake. */
+@media (prefers-reduced-motion: reduce) {
+  .wbg-board--wrong .wbg-slot { animation: none; }
+}
+
+.wbg-hint {
+  font-size: 0.8rem;
+  font-style: italic;
+  color: rgba($wbg-ink, 0.7);
+  margin-top: 0.6rem;
+}
+
+.wbg-tray {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 1.5rem;
+}
+
+.wbg-tile {
+  width: 2.6rem;
+  height: 2.8rem;
+  border: none;
+  border-radius: 0.6rem;
+  background: $wbg-accent;
+  color: v.$color-white;
+  font-size: 1.25rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+
+  &:hover:not(:disabled) { transform: translateY(-2px); }
+
+  &--used {
+    opacity: 0.25;
+    cursor: not-allowed;
+  }
+}
+
+.wbg-done {
+  padding: 1.5rem 0;
+
+  .wbg-done-icon { font-size: 2.5rem; }
+
+  p {
+    font-weight: 700;
+    color: $wbg-ink;
+    margin: 0.5rem 0 1rem;
+  }
+}
+
+.wbg-continue {
+  border: none;
+  border-radius: v.$border-radius-pill;
+  background: $wbg-ink;
+  color: v.$color-white;
+  font-weight: 700;
+  padding: 0.7rem 1.6rem;
+  cursor: pointer;
+}
+
+.wbg-parent {
+  margin-top: 2rem;
+  font-size: 0.75rem;
+  color: rgba($wbg-ink, 0.6);
+}

@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { CoachService, TaskSubmission } from '../../core/services/coach.service';
 import { StudentService } from '../../core/services/student.service';
@@ -19,12 +20,13 @@ interface StudentProgressRow {
 @Component({
   selector: 'app-coach-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
 export class CoachDashboard implements OnInit {
   private auth = inject(AuthService);
+  private router = inject(Router);
   private coachService = inject(CoachService);
   private studentService = inject(StudentService);
   private trainerService = inject(TrainerService);
@@ -92,4 +94,10 @@ export class CoachDashboard implements OnInit {
     if (submission.status === 'reviewed') return 'reviewed';
     return submission.late ? 'late' : 'pending';
   }
+  /** The whole card opens the student. The name stays a real link inside it
+   *  so middle-click and "open in new tab" still work. */
+  openStudent(studentId: string): void {
+    this.router.navigate(['/coach/students', studentId]);
+  }
+
 }

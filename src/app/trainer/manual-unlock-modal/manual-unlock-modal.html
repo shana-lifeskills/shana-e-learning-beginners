@@ -1,0 +1,141 @@
+<div class="modal-backdrop" (click)="close()">
+  <div
+    class="modal-card"
+    [class.modal-card--wide]="needsModulePicks()"
+    (click)="$event.stopPropagation()"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="manual-unlock-title"
+  >
+    @if (done()) {
+      <div class="done-state">
+        <span class="art">🔓</span>
+        <h2 id="manual-unlock-title">Access granted</h2>
+        <p>{{ student().firstName }} can start learning right away. The payment is now in the ledger.</p>
+        <button type="button" class="primary-btn" (click)="close()">Done</button>
+      </div>
+    } @else {
+      <header class="modal-banner">
+        <div class="banner-top">
+          <span class="banner-eyebrow">💳 Record a payment</span>
+          <button type="button" class="close-btn" (click)="close()" aria-label="Close">✕</button>
+        </div>
+
+        <div class="banner-body">
+          <span class="banner-avatar">{{ avatarEmoji[student().avatarId] ?? '🙂' }}</span>
+          <div class="banner-who">
+            <h2 id="manual-unlock-title">{{ student().firstName }} {{ student().lastName }}</h2>
+            <p>Cash, bank or mobile money — unlocks like a card payment.</p>
+          </div>
+          <div class="banner-price">
+            <span>Standard</span>
+            <strong>{{ standardLabel() }}</strong>
+          </div>
+        </div>
+      </header>
+
+      <div class="modal-body">
+
+      <label class="field">
+        <span>What they paid for</span>
+        <ng-select
+          [items]="planOptions()"
+          bindValue="kind"
+          bindLabel="label"
+          [ngModel]="kind()"
+          (ngModelChange)="setKind($event)"
+          [clearable]="false"
+          [searchable]="false"
+          placeholder="Choose a plan…"
+        />
+        <small>Standard price: {{ standardLabel() }}</small>
+      </label>
+
+      @if (needsModulePicks()) {
+        <section class="picker">
+          <header class="picker-head">
+            <h3>Choose {{ requiredPicks() }} modules</h3>
+            <div class="picker-progress">
+              <!-- One pip per required pick, filling as they're chosen. -->
+              @for (pip of pips(); track $index) {
+                <span class="pip" [class.filled]="$index < monthlyModuleIds().length"></span>
+              }
+              <span class="picker-count">{{ monthlyModuleIds().length }}/{{ requiredPicks() }}</span>
+            </div>
+          </header>
+
+          @if (eligibleModules().length === 0) {
+            <small>No {{ student().ageGroup }} modules are available to sell yet.</small>
+          } @else {
+            <div class="pick-grid">
+              @for (module of eligibleModules(); track module.id) {
+                <label
+                  class="pick-card"
+                  [class.picked]="isPicked(module.id)"
+                  [class.disabled]="!isPicked(module.id) && monthlyModuleIds().length >= requiredPicks()"
+                >
+                  <input
+                    type="checkbox"
+                    class="visually-hidden"
+                    [checked]="isPicked(module.id)"
+                    [disabled]="!isPicked(module.id) && monthlyModuleIds().length >= requiredPicks()"
+                    (change)="togglePick(module.id)"
+                  />
+                  <span class="pick-icon" [style.background]="module.themeColor" aria-hidden="true">{{ module.icon }}</span>
+                  <span class="pick-text">
+                    <strong>{{ module.title }}</strong>
+                    @if (module.description) {
+                      <small>{{ module.description }}</small>
+                    }
+                  </span>
+                </label>
+              }
+            </div>
+            <p class="picker-foot">The plan unlocks these until it expires.</p>
+          }
+        </section>
+      }
+
+      <label class="field">
+        <span>Amount collected (GH₵) <em>optional</em></span>
+        <input
+          type="number"
+          min="0"
+          step="0.01"
+          [value]="amountCedis()"
+          (input)="amountCedis.set($any($event.target).value)"
+          [placeholder]="standardLabel()"
+        />
+        <small>Leave blank if they paid the standard price.</small>
+      </label>
+
+      <label class="field">
+        <span>Note <em>optional</em></span>
+        <textarea
+          rows="2"
+          [value]="note()"
+          (input)="note.set($any($event.target).value)"
+          placeholder="e.g. MoMo transfer ref 1234567, received by Ama"
+        ></textarea>
+        <small>Your name and today's date are saved automatically.</small>
+      </label>
+
+      @if (error()) {
+        <p class="error-copy">{{ error() }}</p>
+      }
+
+      </div>
+
+      <div class="modal-actions">
+        <div class="total">
+          <span>Total</span>
+          <strong>{{ totalLabel() }}</strong>
+        </div>
+        <button type="button" class="ghost-btn" (click)="close()">Cancel</button>
+        <button type="button" class="primary-btn" (click)="submit()" [disabled]="!canSubmit()">
+          {{ actionLabel() }}
+        </button>
+      </div>
+    }
+  </div>
+</div>

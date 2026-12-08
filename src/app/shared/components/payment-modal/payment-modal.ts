@@ -1,4 +1,4 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { catchError, of, switchMap } from 'rxjs';
@@ -26,6 +26,31 @@ interface InitializeResponse {
   publicKey?: string;
 }
 
+interface SubscriptionPlan {
+  kind: SubscriptionKind;
+  /** The admin-set display name, e.g. "3 Months". */
+  name: string;
+  months: number;
+  /** How many modules this plan opens; null means every module. */
+  moduleCount: number | null;
+  amountPesewas: number;
+  /** What the same span would cost at the monthly rate — the struck-through price. */
+  listPesewas: number;
+  perMonthPesewas: number;
+  discountPercent: number;
+}
+
+interface OneOffPlan {
+  kind: 'bundle';
+  amountPesewas: number;
+  moduleCount?: number;
+}
+
+interface PlansResponse {
+  subscriptions: SubscriptionPlan[];
+  oneOff: OneOffPlan[];
+}
+
 interface MobileMoneyResponse {
   reference: string;
   status: 'success' | 'send_otp' | 'pay_offline';
@@ -45,6 +70,7 @@ const MOMO_PROVIDER_LABELS: Record<MomoProvider, string> = {
 
 type CheckoutStep =
   | 'plan'
+  | 'one-off'
   | 'bundle-pick'
   | 'method'
   | 'card'
@@ -56,12 +82,17 @@ type CheckoutStep =
   | 'success'
   | 'error';
 
-type PlanKind = 'module' | 'bundle' | 'annual';
+/** Time-based tiers: full access to everything, until they expire. */
+/** Any plan key the admin has defined — no longer a fixed set. */
+type SubscriptionKind = string;
 
-/** How many *other* modules a bundle needs besides the one the student
- *  clicked (which is always included) — must match the backend's BUNDLE_SIZE
- *  (currently 3) minus 1. */
-const BUNDLE_EXTRA_COUNT = 2;
+/** Those, plus the one-off purchases that unlock named content for good. */
+type PlanKind = SubscriptionKind | 'bundle';
+
+/** Plan names and module allowances come from the server now, because the
+ *  catalogue is admin-editable — a hardcoded label would go stale the moment
+ *  someone adds or renames a plan. */
+
 
 const POLL_INTERVAL_MS = 3000;
 const MAX_POLL_ATTEMPTS = 20; // ~1 minute
@@ -105,9 +136,20 @@ export class PaymentModal {
   private http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/payments`;
 
+  constructor() {
+    this.http
+      .get<PlansResponse>(`${this.apiUrl}/plans`, { withCredentials: true })
+      .pipe(catchError(() => of(null)))
+      .subscribe((plans) => plans && this.plans.set(plans));
+  }
+
   readonly email = input.required<string>();
   /** Which module the student clicked "unlock" on — always included, whichever plan they pick. */
-  readonly moduleId = input.required<string>();
+  /** The module the student clicked, when they came from a locked card.
+   *  Empty when the modal is opened to renew a subscription, which has no
+   *  module behind it — the picker then asks for the full allowance rather
+   *  than the allowance minus one. */
+  readonly moduleId = input<string>('');
   readonly moduleTitle = input<string>('this module');
   /** Other modules in the same (currently-unlocked) Level, not yet paid for —
    *  the pool a bundle's other picks come from. Empty means "no bundle
@@ -120,9 +162,18 @@ export class PaymentModal {
   readonly amountCedisDisplay = signal('399.00'); // placeholder until the backend confirms the real price
   readonly errorMessage = signal('');
 
-  readonly planKind = signal<PlanKind>('module');
+  readonly plans = signal<PlansResponse | null>(null);
+  readonly subscriptionPlans = computed(() => this.plans()?.subscriptions ?? []);
+  /** Retired — the backend no longer sells it. Kept out of the catalogue
+   *  entirely rather than shown disabled, since a module bought one at a
+   *  time now costs nearly what a month of three does. */
+  readonly bundlePlan = computed(() => this.plans()?.oneOff.find((p) => p.kind === 'bundle') ?? null);
+
+  /** Set properly as soon as a plan is chosen; the catalogue is dynamic so
+   *  there's no meaningful default tier to name here. */
+  readonly planKind = signal<PlanKind>('');
   readonly selectedBundleExtraIds = signal<Set<string>>(new Set());
-  readonly bundleExtraCount = BUNDLE_EXTRA_COUNT;
+
 
   readonly momoProviders = MOMO_PROVIDER_LABELS;
   readonly selectedProvider = signal<MomoProvider | null>(null);
@@ -157,7 +208,12 @@ export class PaymentModal {
    *  the very first choice, before any payment method. */
   choosePlan(kind: PlanKind): void {
     this.planKind.set(kind);
-    if (kind === 'bundle') {
+    // Every price is already loaded, so the confirmation screen shows the
+    // right amount immediately rather than trailing a per-plan round-trip.
+    const amount = this.amountFor(kind);
+    if (amount !== null) this.amountCedisDisplay.set(this.cedis(amount));
+    // Every plan but the annual one buys a chosen set of modules.
+    if (this.needsModulePicks(kind)) {
       this.selectedBundleExtraIds.set(new Set());
       this.step.set('bundle-pick');
       return;
@@ -165,7 +221,57 @@ export class PaymentModal {
     this.step.set('method');
   }
 
+  showOneOff(): void {
+    this.step.set('one-off');
+  }
+
+  private amountFor(kind: PlanKind): number | null {
+    const plans = this.plans();
+    if (!plans) return null;
+    return (
+      plans.subscriptions.find((p) => p.kind === kind)?.amountPesewas ??
+      plans.oneOff.find((p) => p.kind === kind)?.amountPesewas ??
+      null
+    );
+  }
+
+  planLabel(kind: PlanKind): string {
+    if (kind === 'bundle') return 'Module bundle';
+    return this.plans()?.subscriptions.find((p) => p.kind === kind)?.name ?? '';
+  }
+
+  /** What the plan opens, derived from its module allowance rather than
+   *  written per plan — an admin-created plan gets a sensible line for free. */
+  planBlurb(kind: PlanKind): string {
+    const count = this.plans()?.subscriptions.find((p) => p.kind === kind)?.moduleCount;
+    if (count === undefined) return '';
+    return count === null ? 'Every module' : `${count} ${count === 1 ? 'module' : 'modules'} of your choice`;
+  }
+
+  /** Flags the best per-month value among the plans actually on sale,
+   *  instead of naming one tier that might since have been retired. */
+  isPopular(kind: SubscriptionKind): boolean {
+    const subs = this.plans()?.subscriptions ?? [];
+    if (subs.length < 3) return false;
+    const best = subs.reduce((a, b) => (a.perMonthPesewas <= b.perMonthPesewas ? a : b));
+    return best.kind === kind;
+  }
+
+  isSubscription(kind: PlanKind): boolean {
+    return kind !== 'bundle';
+  }
+
+  cedis(pesewas: number): string {
+    return (pesewas / 100).toLocaleString('en-GH', { minimumFractionDigits: 2 });
+  }
+
+  /** Back from a confirmation screen to whichever list the plan came from,
+   *  so a one-off purchase doesn't bounce the student up to the tiers. */
   backToPlan(): void {
+    this.step.set(this.isSubscription(this.planKind()) ? 'plan' : 'one-off');
+  }
+
+  backToPlans(): void {
     this.step.set('plan');
   }
 
@@ -174,7 +280,7 @@ export class PaymentModal {
       const next = new Set(set);
       if (next.has(id)) {
         next.delete(id);
-      } else if (next.size < BUNDLE_EXTRA_COUNT) {
+      } else if (next.size < this.extraPicksNeeded()) {
         next.add(id);
       }
       return next;
@@ -182,17 +288,40 @@ export class PaymentModal {
   }
 
   confirmBundlePick(): void {
-    if (this.selectedBundleExtraIds().size !== BUNDLE_EXTRA_COUNT) return;
+    if (this.selectedBundleExtraIds().size !== this.extraPicksNeeded()) return;
     this.step.set('method');
   }
 
   /** The full set of module ids this payment grants, for `kind: 'bundle'` —
    *  the clicked module plus the student's extra picks. `undefined` for
-   *  'module'/'annual', which don't need a module list. */
+   *  the longer tiers, which don't need a module list. */
   private bundleModuleIds(): string[] | undefined {
-    if (this.planKind() !== 'bundle') return undefined;
-    return [this.moduleId(), ...this.selectedBundleExtraIds()];
+    if (!this.needsModulePicks(this.planKind())) return undefined;
+    const clicked = this.moduleId();
+    return clicked ? [clicked, ...this.selectedBundleExtraIds()] : [...this.selectedBundleExtraIds()];
   }
+
+  /** Whether the chosen plan needs the student to pick modules first. */
+  needsModulePicks(kind: PlanKind): boolean {
+    return this.picksRequired(kind) > 0;
+  }
+
+  /** How many modules this plan asks the student to choose. Taken from the
+   *  server's own moduleCount so the two can't disagree about, say, whether
+   *  a 3-month plan is 6 modules or 8. */
+  private picksRequired(kind: PlanKind): number {
+    if (kind === 'bundle') return this.plans()?.oneOff.find((p) => p.kind === 'bundle')?.moduleCount ?? 0;
+    return this.plans()?.subscriptions.find((p) => p.kind === kind)?.moduleCount ?? 0;
+  }
+
+  /** Picks beyond the module they already clicked. With no clicked module
+   *  (a renewal) the student chooses the whole allowance. */
+  readonly extraPicksNeeded = computed(() =>
+    Math.max(0, this.picksRequired(this.planKind()) - (this.moduleId() ? 1 : 0))
+  );
+
+  /** Template alias, kept so the picker markup reads the same as before. */
+  readonly bundleExtraCount = this.extraPicksNeeded;
 
   /** "Card" jumps straight to Paystack's real, standard card-entry checkout —
    *  no middle confirmation screen. */
@@ -240,12 +369,9 @@ export class PaymentModal {
     this.step.set('processing');
 
     const kind = this.planKind();
-    const body =
-      kind === 'bundle'
-        ? { kind, moduleIds: this.bundleModuleIds() }
-        : kind === 'annual'
-          ? { kind }
-          : { kind, moduleId: this.moduleId() };
+    const body = this.needsModulePicks(kind)
+      ? { kind, moduleIds: this.bundleModuleIds() }
+      : { kind };
 
     this.http
       .post<InitializeResponse>(`${this.apiUrl}/initialize`, body, { withCredentials: true })

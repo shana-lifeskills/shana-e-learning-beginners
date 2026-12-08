@@ -46,6 +46,32 @@ interface ProgressDto {
   currentLessonId: string | null;
 }
 
+
+/** One row of the leaderboard. Ranked by stars — the app's existing currency
+ *  — rather than an invented points score. */
+export interface LeaderboardEntry {
+  id: string;
+  /** First name plus a last initial, e.g. "Esi M." */
+  name: string;
+  initials: string;
+  avatarId: string | null;
+  stars: number;
+  modulesCompleted: number;
+  streakCount: number;
+  rank: number;
+  isViewer: boolean;
+}
+
+export type LeaderboardRange = 'week' | 'month' | 'all';
+
+export interface Leaderboard {
+  range: LeaderboardRange;
+  entries: LeaderboardEntry[];
+  /** The viewer's own standing, even if they fall outside the top rows. */
+  viewerRank: LeaderboardEntry | null;
+  totalRanked: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class StudentService {
   private db = inject(DatabaseService);
@@ -58,6 +84,14 @@ export class StudentService {
   /** Every module id this student has a real, successful payment for — the
    *  pay-as-you-go source of truth for what's unlocked. Games don't appear
    *  here (they're never locked in the first place, see getModulesForStudent). */
+  /** Stars ranked within the student's own age group, for the given period. */
+  getLeaderboard(range: LeaderboardRange): Observable<Leaderboard> {
+    return this.http.get<Leaderboard>(`${this.apiUrl}/leaderboard`, {
+      params: { range },
+      withCredentials: true,
+    });
+  }
+
   getUnlockedModuleIds(studentId: string): Observable<string[]> {
     return this.http
       .get<{ moduleIds: string[] }>(`${this.paymentsUrl}/unlocked-modules`, { params: { studentId }, withCredentials: true })
@@ -118,7 +152,16 @@ export class StudentService {
             lessonsCompleted: progress?.completedLessonIds.length ?? 0,
             lessonsTotal,
             locked: paymentLocked || levelLocked,
-            lockReason: levelLocked ? 'level' : paymentLocked ? 'payment' : null,
+            // Payment takes precedence over the Level gate. Showing "Finish
+            // the previous level" on a module they haven't bought implies the
+            // next set is waiting for them for free — a parent reads that as
+            // "keep going and it opens", then hits a paywall. Saying "Pay to
+            // unlock" up front is the honest signal.
+            lockReason: paymentLocked ? 'payment' : levelLocked ? 'level' : null,
+            // True when BOTH gates are shut: paying now reserves it, but it
+            // still won't open until the previous Level is finished, and the
+            // card has to say so or the payment feels like a cheat.
+            alsoLevelLocked: paymentLocked && levelLocked,
           };
         });
         return modules;

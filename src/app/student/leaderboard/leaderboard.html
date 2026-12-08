@@ -1,0 +1,125 @@
+<div class="leaderboard-page">
+  <header class="lb-hero">
+    <!-- Decorative only; the sky is what lifts this page out of a plain table. -->
+    <span class="cloud cloud-1" aria-hidden="true"></span>
+    <span class="cloud cloud-2" aria-hidden="true"></span>
+    <span class="cloud cloud-3" aria-hidden="true"></span>
+    <span class="twinkle t-1" aria-hidden="true">✦</span>
+    <span class="twinkle t-2" aria-hidden="true">✦</span>
+    <span class="twinkle t-3" aria-hidden="true">✦</span>
+
+    <img class="lb-mascot" [src]="mascot" alt="" />
+    <span class="lb-eyebrow">Shana Lifeskills Centre</span>
+    <h1>Leaderboard</h1>
+    <p class="lb-sub">Every star counts. Keep showing up — we're cheering for you! 🌱</p>
+
+    <div class="lb-tabs" role="tablist">
+      @for (tab of rangeTabs; track tab.id) {
+        <button
+          type="button"
+          role="tab"
+          class="lb-tab"
+          [class.active]="range() === tab.id"
+          [attr.aria-selected]="range() === tab.id"
+          (click)="setRange(tab.id)"
+        >
+          {{ tab.label }}
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (loading()) {
+    <p class="lb-loading">Counting up the stars…</p>
+  } @else if (!hasAnyStars()) {
+    <div class="lb-card lb-empty">
+      <img class="empty-mascot" [src]="mascot" alt="" />
+      <h2>No stars yet {{ range() === 'all' ? 'at all' : 'this ' + range() }}</h2>
+      <p>Finish an activity and you'll be on the board.</p>
+    </div>
+  } @else {
+    <!-- Lifted over the hero so the podium reads as standing in the sky. -->
+    <section class="lb-card lb-podium-card">
+      <div class="lb-podium">
+        @for (entry of podium(); track entry.id) {
+          <div class="podium-place" [class.first]="entry.rank === 1" [class.mine]="entry.isViewer">
+            <span class="medal" aria-hidden="true">{{ medal(entry.rank) }}</span>
+            <img class="podium-avatar" [src]="avatarFor(entry.avatarId, entry.id)" [alt]="entry.name" />
+            <span class="podium-name">{{ entry.name }}</span>
+            <span class="podium-score">{{ entry.stars | number }} ⭐</span>
+            <span class="podium-trait">{{ trait(entry) }}</span>
+            <div class="plinth" [style.height.px]="plinthHeight(entry.rank)">
+              <span>{{ entry.rank }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    @if (rest().length) {
+      <h2 class="lb-section">Everyone else on the climb 🎉</h2>
+      <p class="lb-section-sub">Every single one of you is doing great.</p>
+
+      <ol class="lb-list">
+        @for (entry of rest(); track entry.id) {
+          <li class="lb-row" [class.mine]="entry.isViewer">
+            <span class="lb-rank">{{ entry.rank }}</span>
+            <img class="lb-avatar" [src]="avatarFor(entry.avatarId, entry.id)" [alt]="entry.name" />
+            <span class="lb-who">
+              <strong>{{ entry.name }}@if (entry.isViewer) { <em>you</em> }</strong>
+              <small>
+                🔥 {{ streakLabel(entry) }} · 📚 {{ modulesLabel(entry) }} · {{ trait(entry) }}
+              </small>
+            </span>
+            <span class="lb-score">{{ entry.stars | number }}</span>
+          </li>
+        }
+      </ol>
+    }
+
+    @if (viewerBelowList(); as me) {
+      <ol class="lb-list lb-list--mine">
+        <li class="lb-row mine">
+          <span class="lb-rank">{{ me.rank }}</span>
+          <img class="lb-avatar" [src]="avatarFor(me.avatarId, me.id)" [alt]="me.name" />
+          <span class="lb-who">
+            <strong>{{ me.name }} <em>you</em></strong>
+            <small>🔥 {{ streakLabel(me) }} · 📚 {{ modulesLabel(me) }} · {{ trait(me) }}</small>
+          </span>
+          <span class="lb-score">{{ me.stars | number }}</span>
+        </li>
+      </ol>
+    }
+
+    @if (board()?.viewerRank; as me) {
+      <!-- Speaks to the child reading it, which a ranked table on its own
+           never does — especially for anyone outside the top three. -->
+      <section class="lb-cheer">
+        <img class="cheer-mascot" [src]="mascot" alt="" />
+        <div class="cheer-copy">
+          @if (me.rank === 1) {
+            <strong>You're top of the board! 🏆</strong>
+            <p>{{ me.stars | number }} stars so far — keep it going.</p>
+          } @else if (starsToNextRank() !== null) {
+            <strong>You're doing great {{ range() === 'all' ? '' : 'this ' + range() }}!</strong>
+            <p>
+              {{ me.stars | number }} stars so far —
+              @if (starsToNextRank()! > 0) {
+                just {{ starsToNextRank() }} more and you pass {{ me.rank - 1 }}{{ me.rank === 2 ? 'st' : me.rank === 3 ? 'nd' : 'rd' }} place.
+              } @else {
+                you're level with the place above!
+              }
+            </p>
+          }
+          <div class="cheer-bar"><span [style.width.%]="progressToNext()"></span></div>
+        </div>
+      </section>
+    }
+
+    <p class="lb-foot">
+      ⭐ Stars update as you learn · ranked among {{ board()?.totalRanked }}
+      {{ student().ageGroup === 'advanced' ? 'Advanced' : 'Beginner' }} learners.
+      Have fun, help a friend, and keep climbing ✨
+    </p>
+  }
+</div>

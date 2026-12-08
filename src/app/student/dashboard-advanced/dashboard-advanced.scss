@@ -314,3 +314,12 @@ $banner-cream: #fdf6ea;
   }
 }
 
+
+/* Shown under a "Pay to unlock" button when the module is ALSO Level-locked. */
+.lock-note {
+  display: block;
+  margin-top: 0.4rem;
+  text-align: center;
+  font-size: 0.72rem;
+  color: rgba(43, 45, 66, 0.5);
+}

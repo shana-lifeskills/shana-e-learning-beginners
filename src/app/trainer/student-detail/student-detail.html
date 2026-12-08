@@ -1,0 +1,194 @@
+<div class="student-detail-page">
+  <!-- Print-only: a sheet handed to someone else needs its own letterhead. -->
+  <div class="print-letterhead">
+    <strong>Shana Lifeskills Centre</strong>
+    <span>Student report · {{ printedOn() }}</span>
+  </div>
+  @if (loading()) {
+    <p class="loading-copy">Loading student…</p>
+  } @else if (overview(); as data) {
+    <div class="page-head">
+      <div>
+        <a [routerLink]="backLink()" class="back-link">← Back</a>
+        <div class="identity">
+          <span class="avatar">{{ avatarEmoji[data.student.avatarId ?? 'nova'] ?? '🙂' }}</span>
+          <div>
+            <h1>{{ data.student.firstName }} {{ data.student.lastName }}</h1>
+            <p class="sub">
+              {{ data.student.email }}
+              <span class="age-group-badge" [class.advanced]="data.student.ageGroup === 'advanced'">
+                {{ data.student.ageGroup === 'advanced' ? 'Advanced' : 'Beginner' }}
+              </span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="head-actions">
+        <button type="button" class="export-btn" (click)="printPage()">🖨 Save as PDF</button>
+        @if (data.modules.length > 0) {
+          <button type="button" class="export-btn" (click)="exportCsv()">⬇ Export CSV</button>
+        }
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-tile paid">
+        <strong>{{ data.counts.paidFor }}</strong>
+        <span>Modules paid for</span>
+        <small>of {{ data.counts.availableCount }} available</small>
+      </div>
+      <div class="stat-tile done">
+        <strong>{{ data.counts.completed }}</strong>
+        <span>Completed</span>
+        <small>{{ completionPercent() }}% of what they've paid for</small>
+      </div>
+      <div class="stat-tile in-progress">
+        <strong>{{ data.counts.inProgress }}</strong>
+        <span>In progress</span>
+        <small>{{ data.counts.notStarted }} not opened yet</small>
+      </div>
+      <div class="stat-tile awards">
+        <strong>{{ data.rewards.stars + data.rewards.badges + data.rewards.trophies }}</strong>
+        <span>Awards earned</span>
+        <small>
+          ⭐ {{ data.rewards.stars }} · 🏅 {{ data.rewards.badges }} · 🏆 {{ data.rewards.trophies }}
+        </small>
+      </div>
+    </div>
+
+    <div class="subscription-line" [class.lapsed]="data.subscription.state === 'expired'">
+      @if (data.subscription.name) {
+        <strong>{{ data.subscription.name }}</strong>
+        <span>· {{ subscriptionLabel(data.subscription.state) }}</span>
+      } @else {
+        <strong>{{ subscriptionLabel(data.subscription.state) }}</strong>
+      }
+      @if (data.subscription.expiresAt) {
+        <span>· access until {{ dateLabel(data.subscription.expiresAt) }}</span>
+      }
+      @if (data.counts.paidFor === 0) {
+        <span>· nothing unlocked yet</span>
+      }
+    </div>
+
+    @if (data.profile; as profile) {
+      <section class="reg-panel">
+        <header class="reg-head">
+          <div>
+            <h2>Registration details</h2>
+            <p>Submitted {{ dateLabel(profile.submittedAt) }} by the parent or guardian.</p>
+          </div>
+          <button type="button" class="export-btn" (click)="exportRegistration()">⬇ Export</button>
+        </header>
+
+        <h3 class="reg-group">Child</h3>
+        <dl class="reg-grid">
+          <div><dt>Full name</dt><dd>{{ data.student.firstName }} {{ profile.middleName }} {{ data.student.lastName }}</dd></div>
+          @if (profile.preferredName) {
+            <div><dt>Goes by</dt><dd>{{ profile.preferredName }}</dd></div>
+          }
+          <div><dt>Gender</dt><dd>{{ genderLabel(profile) }}</dd></div>
+          <div><dt>Date of birth</dt><dd>{{ dateLabel(profile.dateOfBirth) }} ({{ profile.age }})</dd></div>
+          <div><dt>School</dt><dd>{{ profile.school }}</dd></div>
+          <div><dt>Grade / Class</dt><dd>{{ profile.gradeClass }}</dd></div>
+          <div><dt>Country</dt><dd>{{ profile.country }}</dd></div>
+        </dl>
+
+        <h3 class="reg-group">Parent / Guardian</h3>
+        <dl class="reg-grid">
+          <div><dt>Name</dt><dd>{{ profile.parentGuardianName }}</dd></div>
+          <div>
+            <dt>Phone</dt>
+            <dd><a [href]="'tel:' + profile.parentPhone">{{ profile.parentPhone }}</a></dd>
+          </div>
+          <div>
+            <dt>WhatsApp</dt>
+            <dd><a [href]="'tel:' + profile.parentWhatsapp">{{ profile.parentWhatsapp }}</a></dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd><a [href]="'mailto:' + data.student.email">{{ data.student.email }}</a></dd>
+          </div>
+        </dl>
+
+        <h3 class="reg-group">Programme &amp; goals</h3>
+        <dl class="reg-grid">
+          <div><dt>Programme</dt><dd>{{ programLabel(profile) }}</dd></div>
+          <div><dt>Heard about us via</dt><dd>{{ hearAboutLabel(profile) }}</dd></div>
+          <div class="wide"><dt>Areas to grow</dt><dd>{{ profile.growthAreas }}</dd></div>
+          <div class="wide"><dt>Skills they want</dt><dd>{{ profile.desiredSkills }}</dd></div>
+          <div><dt>Terms accepted</dt><dd>{{ dateLabel(profile.termsAcceptedAt) }}</dd></div>
+        </dl>
+      </section>
+    } @else if (!data.student.hasCompletedOnboarding) {
+      <div class="reg-panel reg-panel--empty">
+        <strong>No registration details yet.</strong>
+        {{ data.student.firstName }} hasn't completed the onboarding form — it's asked for after their first payment.
+      </div>
+    }
+
+    @if (data.modules.length === 0) {
+      <div class="empty-state">
+        <span class="art">🔒</span>
+        <p>{{ data.student.firstName }} hasn't paid for any modules yet, so there's nothing to track.</p>
+      </div>
+    } @else {
+      <div class="filter-row">
+        <ng-select
+          class="filter-select"
+          [items]="statusFilterOptions(data.counts)"
+          bindValue="value"
+          bindLabel="label"
+          [ngModel]="statusFilter()"
+          (ngModelChange)="setStatusFilter($event)"
+          [clearable]="false"
+          [searchable]="false"
+        />
+      </div>
+
+      @if (statusFilter() !== 'all') {
+        <p class="filter-note no-print">Showing {{ visibleModules().length }} of {{ data.counts.paidFor }} — a saved PDF always includes all of them.</p>
+      }
+
+      @if (visibleModules().length === 0) {
+        <div class="empty-state">
+          <span class="art">🔍</span>
+          <p>No modules in that state.</p>
+        </div>
+      } @else {
+        <div class="modules-table-wrap">
+          <table class="modules-table">
+            <thead>
+              <tr>
+                <th class="row-num-cell">#</th>
+                <th>Module</th>
+                <th>Track</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (module of visibleModules(); track module.id; let i = $index) {
+                <tr>
+                  <td class="row-num-cell">{{ i + 1 }}</td>
+                  <td><strong>{{ module.title }}</strong></td>
+                  <td>{{ module.trackName ?? '—' }}</td>
+                  <td>
+                    <span class="status-badge" [class]="module.status">
+                      {{ statusLabels[module.status] }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  } @else {
+    <div class="empty-state">
+      <span class="art">🧑‍🎓</span>
+      <p>{{ error() ?? 'Could not load this student.' }}</p>
+    </div>
+  }
+</div>

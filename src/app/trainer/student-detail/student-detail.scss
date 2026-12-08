@@ -1,0 +1,380 @@
+@use '../../../assets/styles/variables' as v;
+@use '../../../assets/styles/mixins' as m;
+
+.student-detail-page {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2rem 2.5rem 4rem;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.back-link {
+  font-weight: 800;
+  color: v.$color-navy-text;
+  text-decoration: none;
+  display: block;
+  margin-bottom: 0.6rem;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+
+  .avatar {
+    font-size: 2.2rem;
+    line-height: 1;
+  }
+
+  h1 {
+    @include m.playful-heading;
+    color: v.$color-navy-text;
+    font-size: 1.4rem;
+    margin: 0;
+  }
+
+  .sub {
+    margin: 0.2rem 0 0;
+    font-size: 0.85rem;
+    color: rgba(43, 45, 66, 0.6);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+}
+
+.age-group-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 0.1rem 0.55rem;
+  border-radius: v.$border-radius-pill;
+  background: color-mix(in srgb, v.$color-sky 25%, white);
+  color: color-mix(in srgb, v.$color-sky 60%, v.$color-navy-text);
+
+  &.advanced {
+    background: color-mix(in srgb, v.$color-grape 22%, white);
+    color: color-mix(in srgb, v.$color-grape 60%, v.$color-navy-text);
+  }
+}
+
+.loading-copy { font-weight: 600; color: rgba(43, 45, 66, 0.6); }
+
+.export-btn {
+  border: 2px solid rgba(v.$color-navy-text, 0.12);
+  background: white;
+  color: v.$color-navy-text;
+  font-weight: 800;
+  font-size: 0.85rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: v.$border-radius-pill;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover {
+    border-color: color-mix(in srgb, v.$color-leaf 55%, white);
+    background: color-mix(in srgb, v.$color-leaf 10%, white);
+  }
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.stat-tile {
+  background: v.$color-white;
+  border-radius: v.$border-radius;
+  padding: 1.1rem 1.25rem;
+  box-shadow: 0 2px 12px rgba(15, 23, 32, 0.06);
+  border-top: 4px solid rgba(v.$color-navy-text, 0.12);
+
+  strong {
+    display: block;
+    font-size: 1.9rem;
+    font-weight: 800;
+    line-height: 1;
+    color: v.$color-navy-text;
+    font-variant-numeric: tabular-nums;
+  }
+
+  span {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: rgba(43, 45, 66, 0.7);
+  }
+
+  small {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.75rem;
+    color: rgba(43, 45, 66, 0.5);
+  }
+
+  &.paid { border-top-color: v.$color-sky; }
+  &.done { border-top-color: v.$color-leaf; }
+  /* Work underway — the warm colour, since it's the one worth chasing. */
+  &.in-progress { border-top-color: v.$color-sunshine; }
+  &.awards { border-top-color: v.$color-grape; }
+}
+
+.subscription-line {
+  margin-bottom: 1.5rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: v.$border-radius-sm;
+  background: color-mix(in srgb, v.$color-leaf 10%, white);
+  font-size: 0.85rem;
+  color: v.$color-navy-text;
+
+  strong { font-weight: 800; }
+
+  &.lapsed { background: color-mix(in srgb, v.$color-bubble-pink 14%, white); }
+}
+
+.filter-row { margin-bottom: 1rem; }
+
+.filter-select {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.5rem 0.8rem;
+  border: 2px solid rgba(v.$color-navy-text, 0.12);
+  border-radius: v.$border-radius-pill;
+  background: v.$color-white;
+  color: v.$color-navy-text;
+  cursor: pointer;
+}
+
+.modules-table-wrap {
+  border-radius: v.$border-radius;
+  background: v.$color-white;
+  overflow-x: auto;
+  box-shadow: 0 2px 12px rgba(15, 23, 32, 0.06);
+}
+
+.modules-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 36rem;
+
+  th {
+    text-align: left;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 800;
+    color: rgba(43, 45, 66, 0.5);
+    padding: 1rem 1.25rem;
+    border-bottom: 2px solid v.$color-cream-bg;
+  }
+
+  td {
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid v.$color-cream-bg;
+    font-size: 0.9rem;
+    color: v.$color-navy-text;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: v.$color-cream-bg; }
+}
+
+.row-num-cell {
+  width: 2.5rem;
+  text-align: right;
+  white-space: nowrap;
+  color: rgba(v.$color-navy-text, 0.45);
+  font-variant-numeric: tabular-nums;
+}
+
+.status-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.15rem 0.6rem;
+  border-radius: v.$border-radius-pill;
+  white-space: nowrap;
+  background: v.$color-cream-bg;
+  color: rgba(43, 45, 66, 0.6);
+
+  &.completed {
+    background: color-mix(in srgb, v.$color-leaf 20%, white);
+    color: color-mix(in srgb, v.$color-leaf 55%, v.$color-navy-text);
+  }
+
+  &.in-progress {
+    background: color-mix(in srgb, v.$color-sunshine 25%, white);
+    color: color-mix(in srgb, v.$color-sunshine 55%, v.$color-navy-text);
+  }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: rgba(43, 45, 66, 0.6);
+
+  .art { font-size: 2.5rem; display: block; margin-bottom: 0.5rem; }
+}
+
+/* The onboarding form's answers. Until now this data was written and never
+   read back — the parent's phone number in particular is the thing staff
+   reach for first. */
+.reg-panel {
+  background: v.$color-white;
+  border-radius: v.$border-radius;
+  padding: 1.25rem 1.5rem 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 12px rgba(15, 23, 32, 0.06);
+}
+
+.reg-panel--empty {
+  font-size: 0.88rem;
+  color: rgba(43, 45, 66, 0.65);
+
+  strong { display: block; color: v.$color-navy-text; margin-bottom: 0.2rem; }
+}
+
+.reg-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: v.$color-navy-text;
+  }
+
+  p {
+    margin: 0.15rem 0 0;
+    font-size: 0.8rem;
+    color: rgba(43, 45, 66, 0.55);
+  }
+}
+
+.reg-group {
+  margin: 1.2rem 0 0.5rem;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 800;
+  color: rgba(43, 45, 66, 0.45);
+}
+
+.reg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.9rem 1.5rem;
+  margin: 0;
+
+  > div { min-width: 0; }
+
+  /* Free-text answers need the full row, not a narrow column. */
+  .wide { grid-column: 1 / -1; }
+
+  dt {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: rgba(43, 45, 66, 0.45);
+    margin-bottom: 0.15rem;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 0.9rem;
+    color: v.$color-navy-text;
+    overflow-wrap: anywhere;
+  }
+
+  a {
+    color: color-mix(in srgb, v.$color-leaf 65%, v.$color-navy-text);
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover { text-decoration: underline; }
+  }
+}
+
+/* --- Print ------------------------------------------------------------- */
+
+/* Only exists on paper, where the app's own header is gone. */
+.print-letterhead { display: none; }
+
+.head-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+@media print {
+  .student-detail-page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .print-letterhead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid rgba(43, 45, 66, 0.15);
+    font-size: 0.8rem;
+    color: rgba(43, 45, 66, 0.7);
+
+    strong { font-size: 0.95rem; color: v.$color-navy-text; }
+  }
+
+  /* Controls do nothing on paper. */
+  .head-actions,
+  .back-link,
+  .filter-row {
+    display: none !important;
+  }
+
+  /* Flatten the screen's elevation: shadows print as grey smears. */
+  .stat-tile,
+  .reg-panel,
+  .modules-table-wrap {
+    box-shadow: none;
+    border: 1px solid rgba(43, 45, 66, 0.15);
+  }
+
+  .stats-row {
+    /* Four across fits the page width; auto-fit would stack them tall. */
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+  }
+
+  .stat-tile strong { font-size: 1.4rem; }
+
+  /* Keep a student's details and the table header with their content. */
+  .reg-panel,
+  .reg-grid > div { break-inside: avoid; }
+  .modules-table thead { display: table-header-group; }
+  .modules-table tr { break-inside: avoid; }
+}
+
+.filter-note {
+  margin: -0.5rem 0 0.9rem;
+  font-size: 0.78rem;
+  color: rgba(43, 45, 66, 0.55);
+}

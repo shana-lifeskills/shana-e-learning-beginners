@@ -6,9 +6,23 @@ import { Module } from '../models/module.model';
 import { SEED_FLAG } from './seed-flag';
 
 /**
- * Populates the mock database with a small amount of realistic demo data
- * the very first time the app runs in a browser, so the UI is never empty.
- * Safe to call on every app start — it no-ops after the first run.
+ * THE CURRICULUM SOURCE OF TRUTH — authoring input, not runtime code.
+ *
+ * The running app never imports this any more. The one thing that does is
+ * `scripts/export-curriculum.mjs`, which calls `seedIfNeeded()` against an
+ * in-memory stand-in for DatabaseService and captures every module written,
+ * producing the backend's curriculum.json.
+ *
+ * So editing a module here changes nothing a student sees until it is
+ * published, in this order:
+ *
+ *   1. npm run export:curriculum          (here → curriculum.json)
+ *   2. node scripts/seed-curriculum.js    (backend → Postgres)
+ *
+ * It used to also seed each browser's local store on first run, which meant
+ * a student could be served a stale local copy of a module that the backend
+ * had since updated. That path is gone; the backend is now the only runtime
+ * source of curriculum.
  */
 @Injectable({ providedIn: 'root' })
 export class SeedDataService {
@@ -35,6 +49,14 @@ export class SeedDataService {
         'module-counting-critters',
         'module-identity',
         'module-strength-match',
+        'module-sorting-game',
+        'module-solution-match-game',
+        'module-place-sort-game',
+        'module-sequence-order-game',
+        'module-word-builder-game',
+        'module-spelling-scramble-game',
+        'module-odd-one-out-game',
+        'module-pattern-complete-game',
         'module-confidence',
         'module-planning',
         'module-empathy',
@@ -3861,6 +3883,413 @@ export class SeedDataService {
       ],
     };
 
+    // "Land or Water?" — a standalone beginner game (category: 'game'), same
+    // pattern as Counting Critters / Strength Match: one lesson, one
+    // self-contained exercise, freely replayable, never tied to a week's
+    // curriculum.
+    const sortingGameModule: Module = {
+      id: 'module-sorting-game',
+      title: 'Land or Water?',
+      description: 'Sort each animal into the home where it lives — land or water!',
+      themeColor: '#2EC4B6',
+      icon: '🐾',
+      createdByTrainerId: trainer.id,
+      createdAt: now,
+      category: 'game',
+      ageGroup: 'beginner',
+      lessons: [
+        {
+          id: 'sorting-game-lesson-1',
+          title: 'Sort the Animals',
+          order: 1,
+          week: 1,
+          exercises: [
+            {
+              id: 'sorting-game-1',
+              type: 'sorting-game',
+              order: 1,
+              prompt: 'Land or Water?',
+              title: 'Land or Water?',
+              badgeIcon: '🎮',
+              badge: 'Sorting Game',
+              focusIcon: '🐾',
+              focusHeading: 'Where Do They Live?',
+              focusPoints: ['Land animals walk or run on the ground', 'Water animals swim in rivers, lakes, or seas'],
+              instruction: 'Drag each animal into the bin where it lives!',
+              items: [
+                { id: 'lion', label: 'Lion 🦁', correctBinId: 'land' },
+                { id: 'fish', label: 'Fish 🐟', correctBinId: 'water' },
+                { id: 'elephant', label: 'Elephant 🐘', correctBinId: 'land' },
+                { id: 'dolphin', label: 'Dolphin 🐬', correctBinId: 'water' },
+                { id: 'zebra', label: 'Zebra 🦓', correctBinId: 'land' },
+                { id: 'octopus', label: 'Octopus 🐙', correctBinId: 'water' },
+              ],
+              bins: [
+                { id: 'land', icon: '🌳', label: 'Land', variant: 'positive' },
+                { id: 'water', icon: '🌊', label: 'Water', variant: 'positive' },
+              ],
+              feedbackText: 'Great sorting! You know where every animal lives.',
+              parentNote: 'Parents: ask your child to name one more animal for each bin.',
+              continueLabel: 'Finish Game 🎉',
+            },
+          ],
+        },
+      ],
+    };
+
+    // "Problem Solvers" — a standalone advanced game (category: 'game'),
+    // reusing the SolutionMatchGameStep exercise with fresh, general-purpose
+    // content (not the Creativity module's week-3 narrative).
+    const solutionMatchGameModule: Module = {
+      id: 'module-solution-match-game',
+      title: 'Problem Solvers',
+      description: 'Match each tricky problem to its smart solution — how fast can you solve them all?',
+      themeColor: '#FF6B6B',
+      icon: '🧠',
+      createdByTrainerId: trainer.id,
+      createdAt: now,
+      category: 'game',
+      ageGroup: 'advanced',
+      lessons: [
+        {
+          id: 'solution-match-game-lesson-1',
+          title: 'Match the Solutions',
+          order: 1,
+          week: 1,
+          exercises: [
+            {
+              id: 'solution-match-game-1',
+              type: 'solution-match-game',
+              order: 1,
+              prompt: 'Problem Solvers',
+              title: 'Problem Solvers',
+              intro: 'Tap a problem, then tap the solution that fixes it!',
+              problemHeading: 'Problems',
+              solutionHeading: 'Solutions',
+              pairs: [
+                { id: 'ps-1', problem: 'Your room is messy', solution: 'Tidy up a little each day' },
+                { id: 'ps-2', problem: 'You forgot your homework', solution: 'Write reminders in a planner' },
+                { id: 'ps-3', problem: 'Two friends are arguing', solution: 'Help them listen to each other' },
+                { id: 'ps-4', problem: "You're out of time for a task", solution: 'Break it into smaller steps' },
+                { id: 'ps-5', problem: 'A plant is wilting', solution: 'Give it more water and sunlight' },
+              ],
+              parentNote: 'Parents: talk through these problems with your child and ask for their own solutions, too!',
+              completeLabel: 'Finish Game 🎉',
+            },
+          ],
+        },
+      ],
+    };
+
+    // "Tidy Up Time!" — a standalone beginner game (category: 'game'), using
+    // the drag-and-drop place-sort exercise with neutral, objective content:
+    // where each object belongs, not how a child ought to run their day.
+    const placeSortGameModule: Module = {
+      id: 'module-place-sort-game',
+      title: 'Tidy Up Time!',
+      description: 'Drag each thing to where it belongs — the kitchen or the bedroom!',
+      themeColor: '#4D96FF',
+      icon: '🧺',
+      createdByTrainerId: trainer.id,
+      createdAt: now,
+      category: 'game',
+      ageGroup: 'beginner',
+      lessons: [
+        {
+          id: 'place-sort-game-lesson-1',
+          title: 'Put It Away',
+          order: 1,
+          week: 1,
+          exercises: [
+            {
+              id: 'place-sort-game-1',
+              type: 'place-sort-game',
+              order: 1,
+              prompt: 'Tidy Up Time!',
+              title: 'Tidy Up Time!',
+              subtitle: 'Drag each item into the room where it belongs.',
+              items: [
+                { id: 'spoon', icon: '🥄', label: 'Spoon', correctZoneId: 'kitchen' },
+                { id: 'pillow', icon: '🛏️', label: 'Pillow', correctZoneId: 'bedroom' },
+                { id: 'kettle', icon: '🫖', label: 'Kettle', correctZoneId: 'kitchen' },
+                { id: 'lamp', icon: '🛋️', label: 'Bedside lamp', correctZoneId: 'bedroom' },
+                { id: 'plate', icon: '🍽️', label: 'Plate', correctZoneId: 'kitchen' },
+                { id: 'blanket', icon: '🧸', label: 'Teddy & blanket', correctZoneId: 'bedroom' },
+              ],
+              zones: [
+                { id: 'kitchen', icon: '🍳', label: 'Kitchen', variant: 'positive' },
+                { id: 'bedroom', icon: '🌙', label: 'Bedroom', variant: 'positive' },
+              ],
+              playAgainLabel: '🔁 Play Again',
+              continueLabel: 'Finish Game 🎉',
+            },
+          ],
+        },
+      ],
+    };
+
+    // "Step by Step" — a standalone advanced game (category: 'game'). Every
+    // sequence here is an objective process with a genuinely fixed order
+    // (a seed can't sprout before it's planted), never a personal routine,
+    // which has no single right order to be marked wrong against.
+    const sequenceOrderGameModule: Module = {
+      id: 'module-sequence-order-game',
+      title: 'Step by Step',
+      description: 'Put the steps in the right order — can you get every one correct?',
+      themeColor: '#38B000',
+      icon: '🪜',
+      createdByTrainerId: trainer.id,
+      createdAt: now,
+      category: 'game',
+      ageGroup: 'advanced',
+      lessons: [
+        {
+          id: 'sequence-order-game-lesson-1',
+          title: 'Put It In Order',
+          order: 1,
+          week: 1,
+          exercises: [
+            {
+              id: 'sequence-order-game-1',
+              type: 'sequence-order-game',
+              order: 1,
+              prompt: 'Step by Step',
+              title: 'Step by Step',
+              intro: 'Tap the step cards into the panels to put each one in the right order!',
+              questions: [
+                {
+                  id: 'seq-plant',
+                  title: 'Growing a Sunflower',
+                  steps: ['Dig a small hole in the soil', 'Drop in the seed and cover it', 'Water the soil', 'A green shoot appears', 'The flower opens'],
+                },
+                {
+                  id: 'seq-butterfly',
+                  title: 'How a Butterfly Grows',
+                  steps: ['An egg is laid on a leaf', 'A caterpillar hatches', 'The caterpillar forms a chrysalis', 'A butterfly comes out'],
+                },
+                {
+                  id: 'seq-bread',
+                  title: 'Baking Bread',
+                  steps: ['Mix the flour, water and yeast', 'Knead the dough', 'Let the dough rise', 'Bake it in the oven', 'Slice the cooled loaf'],
+                },
+              ],
+              parentNote: 'Parents: ask your child to explain why one step has to come before another.',
+              completeLabel: 'Finish Game 🎉',
+            },
+          ],
+        },
+      ],
+    };
+
+    // "Picture Speller" — beginner word building: an emoji cue, the word's
+    // own letters plus a couple of distractors, short everyday words.
+    const wordBuilderGameModule: Module = {
+      id: 'module-word-builder-game',
+      title: 'Picture Speller',
+      description: 'Look at the picture, then tap the letters to spell the word!',
+      themeColor: '#3B6FDC',
+      icon: '🔤',
+      createdByTrainerId: trainer.id,
+      createdAt: now,
+      category: 'game',
+      ageGroup: 'beginner',
+      lessons: [
+        {
+          id: 'word-builder-game-lesson-1',
+          title: 'Spell the Picture',
+          order: 1,
+          week: 1,
+          exercises: [
+            {
+              id: 'word-builder-game-1',
+              type: 'word-builder-game',
+              order: 1,
+              prompt: 'Picture Speller',
+              title: 'Picture Speller',
+              intro: 'Tap the letters to spell what you see. Tap a letter in the word to take it back.',
+              rounds: [
+                { id: 'wb-cat', word: 'CAT', icon: '🐱', hint: 'It purrs and chases mice.', distractors: ['R', 'M'] },
+                { id: 'wb-sun', word: 'SUN', icon: '☀️', hint: 'It lights up the daytime sky.', distractors: ['P', 'A'] },
+                { id: 'wb-drum', word: 'DRUM', icon: '🥁', hint: 'You hit it to make a beat.', distractors: ['K', 'E'] },
+                { id: 'wb-fish', word: 'FISH', icon: '🐟', hint: 'It swims and has fins.', distractors: ['T', 'O'] },
+                { id: 'wb-house', word: 'HOUSE', icon: '🏠', hint: 'A place where people live.', distractors: ['B', 'N'] },
+              ],
+              parentNote: 'Parents: say each word out loud together before your child starts tapping.',
+              completeLabel: 'Finish Game 🎉',
+            },
+          ],
+        },
+      ],
+    };
+
+    // "Word Scramble" — the same letter-tile mechanic pitched at advanced
+    // learners: no picture cue, no distractors, longer words, so it's pure
+    // anagram-solving rather than picture-matching.
+    const spellingScrambleGameModule: Module = {
+      id: 'module-spelling-scramble-game',
+      title: 'Word Scramble',
+      description: 'The letters are jumbled — can you unscramble every word?',
+      themeColor: '#7B2CBF',
+      icon: '🔀',
+      createdByTrainerId: trainer.id,
+      createdAt: now,
+      category: 'game',
+      ageGroup: 'advanced',
+      lessons: [
+        {
+          id: 'spelling-scramble-game-lesson-1',
+          title: 'Unscramble It',
+          order: 1,
+          week: 1,
+          exercises: [
+            {
+              id: 'spelling-scramble-game-1',
+              type: 'word-builder-game',
+              order: 1,
+              prompt: 'Word Scramble',
+              title: 'Word Scramble',
+              intro: 'Every letter you need is in the tray — put them in the right order.',
+              rounds: [
+                { id: 'ss-garden', word: 'GARDEN', hint: 'Where flowers and vegetables grow.' },
+                { id: 'ss-journey', word: 'JOURNEY', hint: 'A trip from one place to another.' },
+                { id: 'ss-balance', word: 'BALANCE', hint: 'Staying steady without falling.' },
+                { id: 'ss-courage', word: 'COURAGE', hint: 'Being brave even when it is hard.' },
+                { id: 'ss-respect', word: 'RESPECT', hint: 'Treating someone as they deserve.' },
+              ],
+              parentNote: 'Parents: if a word is tricky, read the clue out and sound the word together.',
+              completeLabel: 'Finish Game 🎉',
+            },
+          ],
+        },
+      ],
+    };
+
+    // "Odd One Out" — advanced reasoning: every round has one clearly
+    // justifiable answer plus the reason, since the explanation is the
+    // teaching point rather than the tap itself.
+    const oddOneOutGameModule: Module = {
+      id: 'module-odd-one-out-game',
+      title: 'Odd One Out',
+      description: "Spot the one that doesn't belong — and find out why!",
+      themeColor: '#A66DD4',
+      icon: '🔍',
+      createdByTrainerId: trainer.id,
+      createdAt: now,
+      category: 'game',
+      ageGroup: 'advanced',
+      lessons: [
+        {
+          id: 'odd-one-out-game-lesson-1',
+          title: 'Spot the Difference',
+          order: 1,
+          week: 1,
+          exercises: [
+            {
+              id: 'odd-one-out-game-1',
+              type: 'odd-one-out-game',
+              order: 1,
+              prompt: 'Odd One Out',
+              title: 'Odd One Out',
+              intro: "Tap the one that doesn't belong with the others.",
+              rounds: [
+                {
+                  id: 'ooo-animals',
+                  question: 'Which one is not a bird?',
+                  options: [
+                    { id: 'eagle', icon: '🦅', label: 'Eagle' },
+                    { id: 'penguin', icon: '🐧', label: 'Penguin' },
+                    { id: 'bat', icon: '🦇', label: 'Bat' },
+                    { id: 'owl', icon: '🦉', label: 'Owl' },
+                  ],
+                  oddOptionId: 'bat',
+                  because: 'A bat is a mammal — it has fur and feeds its babies milk. The others are all birds with feathers.',
+                },
+                {
+                  id: 'ooo-transport',
+                  question: 'Which one does not travel on roads?',
+                  options: [
+                    { id: 'bus', icon: '🚌', label: 'Bus' },
+                    { id: 'ship', icon: '🚢', label: 'Ship' },
+                    { id: 'car', icon: '🚗', label: 'Car' },
+                    { id: 'bike', icon: '🚲', label: 'Bicycle' },
+                  ],
+                  oddOptionId: 'ship',
+                  because: 'A ship travels on water. The bus, car and bicycle all use roads.',
+                },
+                {
+                  id: 'ooo-shapes',
+                  question: 'Which one has no straight sides?',
+                  options: [
+                    { id: 'square', icon: '🟦', label: 'Square' },
+                    { id: 'triangle', icon: '🔺', label: 'Triangle' },
+                    { id: 'circle', icon: '🔵', label: 'Circle' },
+                    { id: 'diamond', icon: '🔶', label: 'Diamond' },
+                  ],
+                  oddOptionId: 'circle',
+                  because: 'A circle is one continuous curve. The others are made of straight edges and corners.',
+                },
+                {
+                  id: 'ooo-food',
+                  question: 'Which one is not a fruit?',
+                  options: [
+                    { id: 'banana', icon: '🍌', label: 'Banana' },
+                    { id: 'carrot', icon: '🥕', label: 'Carrot' },
+                    { id: 'mango', icon: '🥭', label: 'Mango' },
+                    { id: 'orange', icon: '🍊', label: 'Orange' },
+                  ],
+                  oddOptionId: 'carrot',
+                  because: 'A carrot is a root vegetable that grows underground. The others are fruits that grow on trees or plants.',
+                },
+              ],
+              parentNote: 'Parents: ask your child to explain their reasoning before they tap.',
+              completeLabel: 'Finish Game 🎉',
+            },
+          ],
+        },
+      ],
+    };
+
+    // "Finish the Pattern" — beginner pattern recognition, starting with a
+    // simple AB run and building to ABC and growing-size patterns.
+    const patternCompleteGameModule: Module = {
+      id: 'module-pattern-complete-game',
+      title: 'Finish the Pattern',
+      description: 'Something is missing! Work out which one fills the gap.',
+      themeColor: '#F2921E',
+      icon: '🧩',
+      createdByTrainerId: trainer.id,
+      createdAt: now,
+      category: 'game',
+      ageGroup: 'beginner',
+      lessons: [
+        {
+          id: 'pattern-complete-game-lesson-1',
+          title: 'Fill the Gap',
+          order: 1,
+          week: 1,
+          exercises: [
+            {
+              id: 'pattern-complete-game-1',
+              type: 'pattern-complete-game',
+              order: 1,
+              prompt: 'Finish the Pattern',
+              title: 'Finish the Pattern',
+              intro: 'Look at how the pattern repeats, then tap what belongs in the gap.',
+              rounds: [
+                { id: 'pc-ab', sequence: ['🔴', '🔵', '🔴', '🔵', '🔴', null], answer: '🔵', options: ['🔴', '🔵', '🟡'] },
+                { id: 'pc-abc', sequence: ['🍎', '🍌', '🍇', '🍎', '🍌', null], answer: '🍇', options: ['🍇', '🍎', '🍌'] },
+                { id: 'pc-shapes', sequence: ['⭐', '⭐', '🌙', '⭐', '⭐', null], answer: '🌙', options: ['⭐', '🌙', '☀️'] },
+                { id: 'pc-animals', sequence: ['🐶', '🐱', '🐶', '🐱', null, '🐱'], answer: '🐶', options: ['🐱', '🐶', '🐭'] },
+                { id: 'pc-weather', sequence: ['☀️', '🌧️', '🌈', '☀️', '🌧️', null], answer: '🌈', options: ['🌈', '☀️', '❄️'] },
+              ],
+              parentNote: 'Parents: say the pattern out loud together — red, blue, red, blue — to hear the rhythm.',
+              completeLabel: 'Finish Game 🎉',
+            },
+          ],
+        },
+      ],
+    };
+
     // "Empathy" — Beginner Class module, seeded from the curriculum document
     // "EMPATHY MODULE – BEGINNER CLASS: Understanding Feelings and Caring
     // for Others" (ages 6–9, independent digital learning format). Each week
@@ -4750,7 +5179,7 @@ export class SeedDataService {
     const respectModule: Module = {
       id: 'module-respect',
       title: 'Respect: Treating Others Well',
-      description: 'RESPECT MODULE – BEGINNER CLASS (4 Weeks). Theme: Respect for Self • Respect for Others • Respect for Belongings • Respect for Differences',
+      description: 'Learn to treat yourself, other people, their belongings, and your differences with respect.',
       themeColor: '#118AB2',
       icon: '🙌',
       createdByTrainerId: trainer.id,
@@ -7332,7 +7761,7 @@ export class SeedDataService {
       id: 'module-etiquette',
       title: 'Etiquette Module',
       description:
-        'Being Polite, Respectful & Kind Online. Digital etiquette means being polite when using technology, respecting others online, using kind words in messages and chats, and making good choices in digital spaces. A 4-week journey in digital responsibility.',
+        'Learn to be polite, kind, and respectful in everything you do online.',
       themeColor: '#6C63FF',
       icon: '🤝',
       createdByTrainerId: trainer.id,
@@ -8208,7 +8637,7 @@ export class SeedDataService {
       id: 'module-habits',
       title: 'Habits Module',
       description:
-        'Safe, Smart & Responsible Use of Technology. Digital responsibility means using devices in a safe and respectful way, making good choices online, protecting yourself and others, and managing screen time wisely.',
+        'Learn to use phones and computers safely, make good choices online, and manage your screen time.',
       themeColor: '#00A8A8',
       icon: '📱',
       createdByTrainerId: trainer.id,
@@ -9193,7 +9622,7 @@ export class SeedDataService {
       id: 'module-creativity',
       title: 'Creativity Module',
       description:
-        'Theme: Developing Cognitive Skills. What is Creativity? Creativity means using your imagination to think of new ideas, solve problems, or express yourself in unique ways.',
+        'Use your imagination to think up new ideas, solve problems, and express yourself in your own way.',
       themeColor: '#F2A93B',
       icon: '🎨',
       createdByTrainerId: trainer.id,
@@ -10099,7 +10528,7 @@ export class SeedDataService {
       id: 'module-strategizing',
       title: 'Strategizing Module',
       description:
-        'Theme: Developing Cognitive Skills. Duration: 4 Weeks. What is Strategizing? Strategizing means thinking ahead and making a plan to solve a problem or reach a goal.',
+        'Learn to think ahead and make a plan to solve a problem or reach a goal.',
       themeColor: '#3D6DCC',
       icon: '♟️',
       createdByTrainerId: trainer.id,
@@ -10950,7 +11379,7 @@ export class SeedDataService {
     const thinkingModule: Module = {
       id: 'module-thinking',
       title: 'Thinking Module',
-      description: 'Theme: Developing Cognitive Skills.',
+      description: 'Learn to slow down, think things through, and work out answers for yourself.',
       themeColor: '#7C4DB8',
       icon: '🧠',
       createdByTrainerId: trainer.id,
@@ -11657,7 +12086,7 @@ export class SeedDataService {
       id: 'module-choices',
       title: 'Choices Module',
       description:
-        'Theme: Smart Financial Decisions & Money Management. Learn to use limited money wisely, weigh trade-offs, plan spending and saving, and think about consequences before you act.',
+        'Learn to use limited money wisely and think about what happens before you spend.',
       themeColor: '#16A34A',
       icon: '💰',
       createdByTrainerId: trainer.id,
@@ -12646,7 +13075,7 @@ export class SeedDataService {
       id: 'module-budgeting',
       title: 'Budgeting Module',
       description:
-        'Theme: Planning How to Use Money Wisely. Learn to plan how you use money, decide what to spend and what to save, avoid waste, and make smart money choices.',
+        'Learn to plan what you spend and what you save, so your money goes further.',
       themeColor: '#CA8A04',
       icon: '📊',
       createdByTrainerId: trainer.id,
@@ -13406,7 +13835,7 @@ export class SeedDataService {
       id: 'module-savings',
       title: 'Savings Module',
       description:
-        'Theme: Building Strong Saving Habits. Saving means keeping money for later, not spending everything at once, planning for future needs, and building discipline with money.',
+        'Learn to keep money for later instead of spending it all at once.',
       themeColor: '#0D9488',
       icon: '🐷',
       createdByTrainerId: trainer.id,
@@ -13777,7 +14206,7 @@ export class SeedDataService {
       id: 'module-discipline',
       title: 'Discipline Module',
       description:
-        'Theme: Developing Personal Responsibility & Self-Control. Discipline means doing the right thing even when it is hard, controlling your actions and choices, and following rules and routines.',
+        'Learn to do the right thing even when it is hard, and stick to it.',
       themeColor: '#0EA5E9',
       icon: '🧭',
       createdByTrainerId: trainer.id,
@@ -14592,7 +15021,7 @@ export class SeedDataService {
       id: 'module-service',
       title: 'Service Module',
       description:
-        'Theme: Helping Others & Making a Difference. Service means noticing when someone needs help, choosing to lend a hand, and doing small kind acts that make life better for the people and places around us.',
+        'Learn to notice when someone needs help, and do small kind things that make life better.',
       themeColor: '#F97316',
       icon: '🤝',
       createdByTrainerId: trainer.id,
@@ -15470,7 +15899,7 @@ export class SeedDataService {
       id: 'module-teamwork',
       title: 'Teamwork Module',
       description:
-        'Theme: Working Together. Teamwork means doing your part, listening to others, sharing the load, and helping the group reach a goal that no one could reach alone.',
+        'Learn to do your part, listen to others, and help your group reach a shared goal.',
       themeColor: '#14B8A6',
       icon: '🧩',
       createdByTrainerId: trainer.id,
@@ -17131,7 +17560,7 @@ export class SeedDataService {
       id: 'module-nutrition',
       title: 'Nutrition: Food for a Strong Me',
       description:
-        'Give your body the food and drinks it needs to grow, stay healthy, and have the energy to learn and play.',
+        'Learn which foods and drinks help you grow, stay healthy, and have energy to learn and play.',
       themeColor: '#F4845F',
       icon: '🍎',
       createdByTrainerId: trainer.id,
@@ -17938,7 +18367,7 @@ export class SeedDataService {
       id: 'module-wellness',
       title: 'Wellness: My Whole Healthy Self',
       description:
-        'Take care of your whole self — your body, your feelings, your rest, and the people who care about you — so you can feel healthy, happy, and strong.',
+        'Take care of your body, your feelings, your rest, and the people who care about you.',
       themeColor: '#7AC77B',
       icon: '🌱',
       createdByTrainerId: trainer.id,
@@ -18709,7 +19138,7 @@ export class SeedDataService {
       id: 'module-identity-advanced',
       title: 'Identity Module',
       description:
-        'Theme: Enhancing Personal Growth. Duration: 4 Weeks. What is Identity? Identity is the unique combination of your values, strengths, experiences, and beliefs that shapes how you see yourself and how you show up in the world.',
+        'Understand the values and strengths that make you who you are and shape how you show up.',
       themeColor: '#E8791A',
       icon: '🌟',
       createdByTrainerId: trainer.id,
@@ -19944,7 +20373,7 @@ export class SeedDataService {
       id: 'module-planning-advanced',
       title: 'Planning Module',
       description:
-        'Theme: Enhancing Personal Growth. Duration: 4 Weeks. Planning is the skill of turning what matters to you into clear goals and concrete steps, so you can move toward the life you want with intention.',
+        'Turn what matters to you into clear goals and concrete steps you can actually follow.',
       themeColor: '#2EC4B6',
       icon: '🗺️',
       createdByTrainerId: trainer.id,
@@ -20913,7 +21342,7 @@ export class SeedDataService {
       id: 'module-confidence-advanced',
       title: 'Self-Confidence',
       description:
-        'Theme: Developing Cognitive Skills. Duration: 4 Weeks. Self-confidence is trusting your own abilities and judgment, so you can take on challenges, speak up, and recover from setbacks without losing sight of your worth.',
+        'Learn to trust your own judgment, speak up, take on challenges, and recover from setbacks.',
       themeColor: '#FF6F59',
       icon: '💪',
       createdByTrainerId: trainer.id,
@@ -21828,8 +22257,7 @@ export class SeedDataService {
     const empathyAdvancedModule: Module = {
       id: 'module-empathy-advanced',
       title: 'Empathy Module',
-      description:
-        'Focus: Understanding others, managing conflict, taking responsibility, and building empathy as a habit.',
+      description: 'Focus: Understanding others, managing conflict, and building empathy as a habit.',
       themeColor: '#E85D75',
       icon: '🤝',
       createdByTrainerId: trainer.id,
@@ -25805,7 +26233,7 @@ export class SeedDataService {
     const etiquetteAdvancedModule: Module = {
       id: 'module-etiquette-advanced',
       title: 'Etiquette Module',
-      description: 'Theme: Digital Conduct, Respect & Online Influence',
+      description: 'Learn to conduct yourself with respect online, and understand the influence your words carry.',
       themeColor: '#4F46E5',
       icon: '🤝',
       createdByTrainerId: trainer.id,
@@ -26642,7 +27070,7 @@ export class SeedDataService {
     const habitsAdvancedModule: Module = {
       id: 'module-habits-advanced',
       title: 'Habits Module',
-      description: 'Theme: Digital Responsibility, Online Influence & Smart Technology Use',
+      description: 'Learn to use technology deliberately managing your time, and shaping your online influence.',
       themeColor: '#0891B2',
       icon: '📱',
       createdByTrainerId: trainer.id,
@@ -27472,7 +27900,7 @@ export class SeedDataService {
     const creativityAdvancedModule: Module = {
       id: 'module-creativity-advanced',
       title: 'Creativity Module',
-      description: 'Theme: Developing Cognitive Skills',
+      description: 'Learn to generate original ideas and approach problems from angles other people miss.',
       themeColor: '#D97706',
       icon: '🎨',
       createdByTrainerId: trainer.id,
@@ -28297,7 +28725,7 @@ export class SeedDataService {
     const strategizingAdvancedModule: Module = {
       id: 'module-strategizing-advanced',
       title: 'Strategizing Module',
-      description: 'Theme: Thinking Ahead, Making Smart Choices, Leading with Purpose',
+      description: 'Learn to think several steps ahead, weigh your options, and lead with a clear purpose.',
       themeColor: '#1D4ED8',
       icon: '♟️',
       createdByTrainerId: trainer.id,
@@ -29102,7 +29530,7 @@ export class SeedDataService {
     const thinkingAdvancedModule: Module = {
       id: 'module-thinking-advanced',
       title: 'Thinking Module',
-      description: 'Theme: Developing Cognitive Skills.',
+      description: 'Learn to reason through problems carefully, and reach your own conclusions.',
       themeColor: '#6D28D9',
       icon: '🧠',
       createdByTrainerId: trainer.id,
@@ -29597,7 +30025,7 @@ export class SeedDataService {
     const choicesAdvancedModule: Module = {
       id: 'module-choices-advanced',
       title: 'Choices Module',
-      description: 'Theme: Smart Financial Decisions & Money Management. Learn to use limited money wisely, weigh trade-offs, plan spending and saving, and think about consequences before you act.',
+      description: 'Learn to weigh trade-offs and think through consequences before making a money decision.',
       themeColor: '#059669',
       icon: '💰',
       createdByTrainerId: trainer.id,
@@ -30355,7 +30783,7 @@ export class SeedDataService {
       id: 'module-budgeting-advanced',
       title: 'Budgeting Module',
       description:
-        'Theme: Strategic Budgeting & Financial Planning. Budgeting means planning how to use money wisely, managing spending, saving, and future goals, making intentional financial decisions, avoiding waste and unnecessary spending, and taking control of money instead of reacting emotionally.',
+        'Learn to plan your spending and saving, instead of reacting to money emotionally.',
       themeColor: '#B45309',
       icon: '📊',
       createdByTrainerId: trainer.id,
@@ -31114,7 +31542,7 @@ export class SeedDataService {
       id: 'module-savings-advanced',
       title: 'Savings Module',
       description:
-        'Theme: Strategic Saving & Future Planning. Saving means setting money aside for future goals, delaying spending to achieve something bigger, making disciplined financial decisions, and planning for both short-term and long-term needs.',
+        'Learn to set money aside for bigger goals and plan for both near and distant needs.',
       themeColor: '#0F766E',
       icon: '🐷',
       createdByTrainerId: trainer.id,
@@ -31863,7 +32291,7 @@ export class SeedDataService {
       id: 'module-discipline-advanced',
       title: 'Discipline Module',
       description:
-        'Theme: Developing Personal Responsibility & Self-Leadership. Discipline means doing what needs to be done even when you don’t feel like it, managing your time, actions and emotions, staying consistent without being reminded, and leading yourself before leading others.',
+        'Learn to follow through without being reminded, your actions, and your emotions.',
       themeColor: '#0369A1',
       icon: '🧭',
       createdByTrainerId: trainer.id,
@@ -32641,7 +33069,7 @@ export class SeedDataService {
       id: 'module-service-advanced',
       title: 'Service Module',
       description:
-        'Theme: Service, Impact & Social Responsibility. Service means taking action to improve the lives of others, identifying needs and responding responsibly, using your skills to create impact, and leading change through consistent effort.',
+        'Learn to spot real needs around you and use your skills to make a lasting difference.',
       themeColor: '#C2410C',
       icon: '🤝',
       createdByTrainerId: trainer.id,
@@ -33396,7 +33824,7 @@ export class SeedDataService {
       id: 'module-teamwork-advanced',
       title: 'Teamwork Module',
       description:
-        'Theme: Collaborative Leadership. This level pushes learners beyond "working together" into influence, accountability, conflict navigation, and leading within teams.',
+        'Go beyond working together: handle conflict, and lead within a team.',
       themeColor: '#7C3AED',
       icon: '🧩',
       createdByTrainerId: trainer.id,
@@ -34134,7 +34562,7 @@ export class SeedDataService {
       id: 'module-hygiene-advanced',
       title: 'Hygiene Module',
       description:
-        'Hygiene is the practice of maintaining cleanliness to protect our health and prevent the spread of diseases. Good hygiene helps us prevent infections and illnesses, protect ourselves and others, build confidence and self-respect, create healthy environments, and demonstrate responsibility and leadership.',
+        'Learn how staying clean protects your health, your confidence, and the people around you.',
       themeColor: '#0284C7',
       icon: '🧼',
       createdByTrainerId: trainer.id,
@@ -34921,7 +35349,7 @@ export class SeedDataService {
       id: 'module-nutrition-advanced',
       title: 'Nutrition Module',
       description:
-        'Nutrition is the process of giving our bodies the nutrients they need to grow, function properly, stay healthy, and perform at their best. Good nutrition helps us develop strong bones and muscles, maintain energy throughout the day, improve concentration and learning, strengthen our immune system, and reduce the risk of illness.',
+        'Learn how the food you eat shapes your energy, concentration, growth, and long-term health.',
       themeColor: '#DC2626',
       icon: '🍎',
       createdByTrainerId: trainer.id,
@@ -35699,7 +36127,7 @@ export class SeedDataService {
       id: 'module-wellness-advanced',
       title: 'Wellness Module',
       description:
-        'Wellness is the active process of making choices that help us live healthy, balanced, and fulfilling lives. It includes physical health, emotional wellbeing, healthy relationships, rest and recovery, positive habits, managing stress and challenges, and taking responsibility for our wellbeing. Wellness is not about being perfect — it is about making consistent choices that help us thrive.',
+        'Learn to look after your body, mind, and rest, so you can genuinely thrive.',
       themeColor: '#65A30D',
       icon: '🌱',
       createdByTrainerId: trainer.id,
@@ -36493,6 +36921,14 @@ export class SeedDataService {
     this.db.upsert(COLLECTIONS.modules, confidenceModule);
     this.db.upsert(COLLECTIONS.modules, planningModule);
     this.db.upsert(COLLECTIONS.modules, strengthMatchModule);
+    this.db.upsert(COLLECTIONS.modules, sortingGameModule);
+    this.db.upsert(COLLECTIONS.modules, solutionMatchGameModule);
+    this.db.upsert(COLLECTIONS.modules, placeSortGameModule);
+    this.db.upsert(COLLECTIONS.modules, sequenceOrderGameModule);
+    this.db.upsert(COLLECTIONS.modules, wordBuilderGameModule);
+    this.db.upsert(COLLECTIONS.modules, spellingScrambleGameModule);
+    this.db.upsert(COLLECTIONS.modules, oddOneOutGameModule);
+    this.db.upsert(COLLECTIONS.modules, patternCompleteGameModule);
     this.db.upsert(COLLECTIONS.modules, empathyModule);
     this.db.upsert(COLLECTIONS.modules, respectModule);
     this.db.upsert(COLLECTIONS.modules, listeningModule);
@@ -36574,6 +37010,7 @@ export class SeedDataService {
       ],
       ageGroup: 'beginner',
       hasPaid: true,
+      hasCompletedOnboarding: true,
       emailVerified: true,
     };
 
@@ -36591,6 +37028,7 @@ export class SeedDataService {
       assignedModuleIds: [identityAdvancedModule.id, planningAdvancedModule.id, confidenceAdvancedModule.id],
       ageGroup: 'advanced',
       hasPaid: true,
+      hasCompletedOnboarding: true,
       emailVerified: true,
     };
 

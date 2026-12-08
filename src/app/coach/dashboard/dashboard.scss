@@ -205,8 +205,26 @@
   @include m.bouncy-card;
   background: v.$color-white;
   padding: 1.1rem 1.25rem;
+  // The whole card opens the student now, so it has to read as a target.
+  cursor: pointer;
 
-  &:hover { transform: none; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.06); }
+  // Deliberately not the mixin's bounce — these sit in a dense grid and a
+  // card that jumps on hover is distracting when you're scanning a class.
+  &:hover { transform: none; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.14); }
+
+  // A div gets no focus ring of its own, and this is now keyboard-reachable.
+  &:focus-visible {
+    outline: 3px solid color-mix(in srgb, v.$color-leaf 55%, white);
+    outline-offset: 2px;
+  }
+
+  // The name is still a real link for middle-click / open-in-new-tab, but
+  // shouldn't look like a second, competing target inside the card.
+  .student-link {
+    cursor: inherit;
+
+    &:hover { text-decoration: none; }
+  }
 }
 
 .progress-head {
@@ -279,4 +297,13 @@
 
   strong { display: block; color: v.$color-navy-text; font-size: 1.1rem; }
   small { color: rgba(43, 45, 66, 0.55); font-weight: 700; font-size: 0.68rem; }
+}
+
+/* Opens the student's detail page — paid for / completed / outstanding. */
+.student-link {
+  font-weight: 800;
+  color: v.$color-navy-text;
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; }
 }

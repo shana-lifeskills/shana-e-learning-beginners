@@ -1,5 +1,11 @@
 <div class="paystack-overlay" (click)="close()">
-  <div class="paystack-modal" (click)="$event.stopPropagation()">
+  <!-- The plan screen lays its cards out two-up, so it needs more room than
+       the card/phone/OTP steps, which stay a narrow single column. -->
+  <div
+    class="paystack-modal"
+    [class.paystack-modal--wide]="step() === 'plan' || step() === 'bundle-pick'"
+    (click)="$event.stopPropagation()"
+  >
     @switch (step()) {
       @case ('plan') {
         <div class="paystack-header">
@@ -8,33 +14,78 @@
         </div>
 
         <div class="amount-block">
-          <span class="amount-label">Unlock "{{ moduleTitle() }}"</span>
+          <span class="amount-label">Choose how much access you need</span>
         </div>
 
-        <p class="method-heading">How would you like to unlock it?</p>
+        @if (subscriptionPlans().length) {
+          <p class="method-heading">Choose your plan</p>
 
-        <div class="method-grid">
-          <button type="button" class="method-btn method-btn--full" (click)="choosePlan('module')">
-            <span>Just this module</span>
-          </button>
-          @if (bundleCandidates().length >= bundleExtraCount) {
-            <button type="button" class="method-btn method-btn--full" (click)="choosePlan('bundle')">
-              <span>A bundle of {{ bundleExtraCount + 1 }} modules</span>
+          <div class="plan-grid">
+            @for (plan of subscriptionPlans(); track plan.kind) {
+              <button
+                type="button"
+                class="plan-card"
+                [class.plan-card--popular]="isPopular(plan.kind)"
+                (click)="choosePlan(plan.kind)"
+              >
+                @if (isPopular(plan.kind)) {
+                  <span class="plan-flag">Most popular</span>
+                }
+                <span class="plan-name">{{ planLabel(plan.kind) }}</span>
+                <span class="plan-blurb">{{ planBlurb(plan.kind) }}</span>
+                <span class="plan-price">GH₵{{ cedis(plan.amountPesewas) }}</span>
+                @if (plan.discountPercent > 0) {
+                  <span class="plan-save">
+                    Save {{ plan.discountPercent }}% · <s>GH₵{{ cedis(plan.listPesewas) }}</s>
+                  </span>
+                }
+                @if (plan.kind !== 'monthly') {
+                  <span class="plan-permonth">GH₵{{ cedis(plan.perMonthPesewas) }} / month</span>
+                }
+              </button>
+            }
+          </div>
+
+          @if (bundlePlan()) {
+            <button type="button" class="plan-alt-link" (click)="showOneOff()">
+              or buy modules outright, no expiry →
             </button>
           }
-          <button type="button" class="method-btn method-btn--full" (click)="choosePlan('annual')">
-            <span>Everything, for a year</span>
-          </button>
+        } @else {
+          <p class="method-heading">Loading plans…</p>
+        }
+      }
+      @case ('one-off') {
+        <div class="paystack-header">
+          <button type="button" class="close-btn" (click)="backToPlans()" aria-label="Back">←</button>
+          <span class="merchant">Buy modules outright</span>
+          <button type="button" class="close-btn" (click)="close()" aria-label="Close payment window">✕</button>
+        </div>
+
+        <p class="method-heading">Yours to keep — no subscription, no expiry.</p>
+
+        <div class="method-grid">
+          @if (bundlePlan(); as plan) {
+            @if (bundleCandidates().length >= bundleExtraCount()) {
+              <button type="button" class="method-btn method-btn--full" (click)="choosePlan('bundle')">
+                <span>Any {{ plan.moduleCount }} modules — GH₵{{ cedis(plan.amountPesewas) }}</span>
+              </button>
+            }
+          }
         </div>
       }
       @case ('bundle-pick') {
         <div class="paystack-header">
           <button type="button" class="close-btn" (click)="backToPlan()" aria-label="Back">←</button>
-          <span class="merchant">Pick {{ bundleExtraCount }} more modules</span>
+          <span class="merchant">Pick {{ bundleExtraCount() }} more modules</span>
           <button type="button" class="close-btn" (click)="close()" aria-label="Close payment window">✕</button>
         </div>
 
-        <p class="method-heading">"{{ moduleTitle() }}" is included — choose {{ bundleExtraCount }} more from your current level.</p>
+        @if (moduleId()) {
+          <p class="method-heading">"{{ moduleTitle() }}" is included — choose {{ bundleExtraCount() }} more.</p>
+        } @else {
+          <p class="method-heading">Choose {{ bundleExtraCount() }} modules for this plan.</p>
+        }
 
         <div class="bundle-candidate-list">
           @for (candidate of bundleCandidates(); track candidate.id) {
@@ -42,7 +93,7 @@
               <input
                 type="checkbox"
                 [checked]="selectedBundleExtraIds().has(candidate.id)"
-                [disabled]="!selectedBundleExtraIds().has(candidate.id) && selectedBundleExtraIds().size >= bundleExtraCount"
+                [disabled]="!selectedBundleExtraIds().has(candidate.id) && selectedBundleExtraIds().size >= bundleExtraCount()"
                 (change)="toggleBundleCandidate(candidate.id)"
               />
               <span>{{ candidate.title }}</span>
@@ -50,7 +101,7 @@
           }
         </div>
 
-        <button type="button" class="pay-btn" [disabled]="selectedBundleExtraIds().size !== bundleExtraCount" (click)="confirmBundlePick()">
+        <button type="button" class="pay-btn" [disabled]="selectedBundleExtraIds().size !== bundleExtraCount()" (click)="confirmBundlePick()">
           Continue
         </button>
       }
@@ -63,11 +114,19 @@
 
         <div class="amount-block">
           @if (planKind() === 'bundle') {
-            <span class="amount-label">Unlock {{ bundleExtraCount + 1 }} modules</span>
-          } @else if (planKind() === 'annual') {
-            <span class="amount-label">Unlock everything for a year</span>
+            <span class="amount-label">Unlock {{ bundleExtraCount() + 1 }} modules</span>
+          } @else if (isSubscription(planKind())) {
+            <span class="amount-label">
+              @if (planKind() === 'monthly') {
+                3 modules · {{ planLabel(planKind()) }}
+              } @else {
+                Full access · {{ planLabel(planKind()) }}
+              }
+            </span>
           } @else {
-            <span class="amount-label">Unlock "{{ moduleTitle() }}"</span>
+            <span class="amount-label">
+              @if (moduleId()) { Unlock "{{ moduleTitle() }}" } @else { Renew your plan }
+            </span>
           }
           <span class="amount-value">GH₵{{ amountCedisDisplay() }}</span>
         </div>

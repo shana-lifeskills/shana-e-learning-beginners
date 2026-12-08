@@ -1,0 +1,60 @@
+@if (status(); as s) {
+  <!-- 'none' shows nothing on purpose: every module card already reads "Pay
+       to unlock", so a second prompt would just be noise on the dashboard. -->
+  @if (s.state === 'active' && expiringSoon()) {
+    <div class="sub-banner sub-banner--warn">
+      <span class="icon">⏳</span>
+      <span class="copy">
+        @if (daysLeft()! <= 0) {
+          Your plan ends <strong>today</strong>. Renew to keep your lessons open.
+        } @else {
+          Your plan ends in <strong>{{ daysLeft() }} {{ daysLeft() === 1 ? 'day' : 'days' }}</strong>
+          ({{ expiresOn() }}). Renew to keep going without a break.
+        }
+      </span>
+      <button type="button" class="sub-btn" (click)="renew()">Renew subscription</button>
+    </div>
+  } @else if (s.state === 'active') {
+    <div class="sub-banner sub-banner--ok">
+      <span class="icon">✨</span>
+      <span class="copy">
+        @if (s.moduleAllowance === null) {
+          Full access — active until <strong>{{ expiresOn() }}</strong>.
+        } @else {
+          Your <strong>{{ s.name }}</strong> plan covers
+          <strong>{{ s.unlockedCount }} of {{ s.availableCount }} modules</strong>, until {{ expiresOn() }}.
+        }
+      </span>
+    </div>
+
+    @if (allowanceSpent()) {
+      <!-- Says plainly that time is not what has run out. Without this the
+           next locked card reads as a surprise paywall mid-subscription. -->
+      <div class="sub-banner sub-banner--info">
+        <span class="icon">📦</span>
+        <span class="copy">
+          You've used all <strong>{{ s.moduleAllowance }}</strong> modules on this plan. Your access runs to
+          {{ expiresOn() }} — add another plan to open more.
+        </span>
+        <button type="button" class="sub-btn" (click)="addMore()">Add more modules</button>
+      </div>
+    }
+  } @else if (s.state === 'grace') {
+    <div class="sub-banner sub-banner--warn">
+      <span class="icon">📖</span>
+      <span class="copy">
+        Your plan ended on <strong>{{ expiresOn() }}</strong>. Lessons are still readable for a few days, but
+        progress and stars aren't being saved — renew to pick up where you left off.
+      </span>
+      <button type="button" class="sub-btn" (click)="renew()">Renew subscription</button>
+    </div>
+  } @else if (s.state === 'expired') {
+    <div class="sub-banner sub-banner--ended">
+      <span class="icon">🔒</span>
+      <span class="copy">
+        Your plan ended on <strong>{{ expiresOn() }}</strong>. Everything you've earned is safe — renew to carry on.
+      </span>
+      <button type="button" class="sub-btn" (click)="renew()">Renew subscription</button>
+    </div>
+  }
+}

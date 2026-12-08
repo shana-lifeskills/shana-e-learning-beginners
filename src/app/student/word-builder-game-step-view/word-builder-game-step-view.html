@@ -1,0 +1,56 @@
+<div class="wbg">
+  <div class="wbg-head">
+    <h2 class="wbg-title">{{ step().title }}</h2>
+    <p class="wbg-intro">{{ step().intro }}</p>
+    <p class="wbg-progress">{{ solvedCount() }} / {{ total() }} words</p>
+  </div>
+
+  @if (round(); as r) {
+    <div class="wbg-board" [class.wbg-board--wrong]="wrong()">
+      @if (r.icon) {
+        <div class="wbg-cue" aria-hidden="true">{{ r.icon }}</div>
+      }
+
+      <div class="wbg-slots">
+        @for (slot of slots(); track $index) {
+          <button
+            type="button"
+            class="wbg-slot"
+            [class.wbg-slot--filled]="slot"
+            [disabled]="!slot"
+            [attr.aria-label]="slot ? 'Remove letter ' + slot.letter : 'Empty letter slot'"
+            (click)="clearSlot($index)"
+          >
+            {{ slot?.letter ?? '' }}
+          </button>
+        }
+      </div>
+
+      @if (r.hint) {
+        <p class="wbg-hint">{{ r.hint }}</p>
+      }
+    </div>
+
+    <div class="wbg-tray">
+      @for (tile of tiles(); track tile.id) {
+        <button
+          type="button"
+          class="wbg-tile"
+          [class.wbg-tile--used]="isUsed(tile.id)"
+          [disabled]="isUsed(tile.id)"
+          (click)="placeTile(tile)"
+        >
+          {{ tile.letter }}
+        </button>
+      }
+    </div>
+  } @else {
+    <div class="wbg-done">
+      <span class="wbg-done-icon" aria-hidden="true">🎉</span>
+      <p>Every word spelled!</p>
+      <button type="button" class="wbg-continue" (click)="finish()">{{ step().completeLabel }}</button>
+    </div>
+  }
+
+  <p class="wbg-parent">{{ step().parentNote }}</p>
+</div>

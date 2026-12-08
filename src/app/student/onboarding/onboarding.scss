@@ -1,8 +1,33 @@
 @use '../../../assets/styles/variables' as v;
 @use '../../../assets/styles/mixins' as m;
 
+/* The student shell doesn't pad its routed content, so the page supplies the
+   breathing room around its own card. */
+:host {
+  display: block;
+  padding: 1.5rem;
+}
+
+@media (max-width: 40rem) {
+  :host { padding: 0; }
+}
+
 .stepper {
-  width: 100%;
+  /* This form used to render inside Signup's auth card, which supplied the
+     width, padding and surface. As a page of its own it has to bring them,
+     or the fields stretch the full width of the window. */
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 1.75rem 2rem 3rem;
+  background: v.$color-white;
+  border-radius: v.$border-radius;
+  box-shadow: 0 2px 16px rgba(15, 23, 32, 0.07);
+
+  @media (max-width: 40rem) {
+    padding: 1.25rem 1rem 2.5rem;
+    border-radius: 0;
+    box-shadow: none;
+  }
 }
 
 .parent-assist-banner {
@@ -18,8 +43,8 @@
 }
 
 .age-group-warning {
-  background: rgba(v.$color-bubble-pink, 0.18);
-  border: 1.5px dashed #d94f6a;
+  background: color-mix(in srgb, v.$color-sky 14%, white);
+  border: 1.5px solid color-mix(in srgb, v.$color-sky 35%, white);
   border-radius: v.$border-radius-sm;
   padding: 0.75rem 1rem;
   font-size: 0.85rem;
@@ -30,7 +55,7 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 
-  strong { color: #d94f6a; }
+  strong { color: color-mix(in srgb, v.$color-sky 65%, v.$color-navy-text); }
 }
 
 // Not inherited from _auth-shared.scss — that partial is compiled into
@@ -253,5 +278,27 @@ app-friendly-alert {
     justify-content: center;
 
     &:hover { background: v.$color-cream-bg; }
+  }
+}
+
+/* The page is now a destination of its own (post-payment), not a panel
+   embedded in the signup card — so it needs its own heading. */
+.onboarding-head {
+  text-align: center;
+  margin-bottom: 1.25rem;
+
+  h1 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: v.$color-navy-text;
+    margin: 0 0 0.4rem;
+  }
+
+  p {
+    margin: 0 auto;
+    max-width: 34rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: rgba(43, 45, 66, 0.65);
   }
 }

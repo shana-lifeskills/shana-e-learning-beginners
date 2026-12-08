@@ -1,0 +1,423 @@
+@use '../../../assets/styles/variables' as v;
+@use '../../../assets/styles/mixins' as m;
+@use 'sass:color';
+
+:host { display: block; }
+
+/* Page palette, kept local so the leaderboard can be warmer than the rest of
+   the app without dragging those colours everywhere else. */
+$sky-deep: #3c6ea8;
+$sky-mid: #4f82b8;
+$sunset: #d9873f;
+$ink: #2b2d42;
+
+.leaderboard-page {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding-bottom: 3rem;
+}
+
+/* --- Hero ------------------------------------------------------------- */
+
+.lb-hero {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: 2rem 1.5rem 5.5rem;
+  background: linear-gradient(112deg, $sky-deep 0%, $sky-mid 42%, $sunset 100%);
+  color: #fff;
+}
+
+.lb-mascot {
+  width: 5rem;
+  height: 5rem;
+  object-fit: contain;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 0.35rem;
+  box-shadow: 0 6px 20px rgba(15, 23, 32, 0.22);
+}
+
+.lb-eyebrow {
+  display: block;
+  margin-top: 0.7rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.lb-hero h1 {
+  @include m.playful-heading;
+  margin: 0.25rem 0 0.35rem;
+  font-size: 2.6rem;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(15, 23, 32, 0.18);
+}
+
+.lb-sub {
+  margin: 0 auto 1.3rem;
+  max-width: 28rem;
+  font-size: 0.95rem;
+  opacity: 0.95;
+}
+
+/* Clouds and twinkles: pure decoration, hidden from assistive tech. */
+.cloud {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 50rem;
+  filter: blur(0.5px);
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    background: inherit;
+    border-radius: 50%;
+  }
+}
+
+.cloud-1 {
+  width: 7rem; height: 2rem; top: 2.5rem; left: 6%;
+  &::before { width: 3rem; height: 3rem; top: -1.3rem; left: 1rem; }
+  &::after { width: 2.2rem; height: 2.2rem; top: -0.9rem; right: 1.2rem; }
+}
+
+.cloud-2 {
+  width: 5rem; height: 1.5rem; top: 1.5rem; right: 8%;
+  &::before { width: 2.2rem; height: 2.2rem; top: -1rem; left: 0.9rem; }
+  &::after { width: 1.6rem; height: 1.6rem; top: -0.6rem; right: 0.9rem; }
+}
+
+.cloud-3 {
+  width: 9rem; height: 2.2rem; bottom: 3.5rem; left: 10%;
+  opacity: 0.6;
+  &::before { width: 3.4rem; height: 3.4rem; top: -1.6rem; left: 1.4rem; }
+  &::after { width: 2.4rem; height: 2.4rem; top: -1rem; right: 1.6rem; }
+}
+
+.twinkle {
+  position: absolute;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.8rem;
+  animation: lb-twinkle 3.5s ease-in-out infinite;
+}
+
+.t-1 { top: 3.4rem; left: 22%; animation-delay: 0s; }
+.t-2 { top: 6.5rem; right: 18%; animation-delay: 1.2s; font-size: 1rem; }
+.t-3 { bottom: 5rem; right: 32%; animation-delay: 2.4s; }
+
+@keyframes lb-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twinkle { animation: none; opacity: 0.7; }
+}
+
+/* --- Tabs --- */
+
+.lb-tabs {
+  position: relative;
+  display: inline-flex;
+  gap: 0.2rem;
+  padding: 0.3rem;
+  border-radius: v.$border-radius-pill;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(4px);
+}
+
+.lb-tab {
+  border: none;
+  background: none;
+  padding: 0.5rem 1.2rem;
+  border-radius: v.$border-radius-pill;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+
+  &.active { background: #fff; color: $sky-deep; }
+  &:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+}
+
+/* --- Cards --- */
+
+.lb-card {
+  background: #fff;
+  border-radius: v.$border-radius;
+  box-shadow: 0 10px 34px rgba(15, 23, 32, 0.1);
+  margin: 0 1.25rem;
+}
+
+/* Pulled up over the hero so the podium stands in the sky. */
+.lb-podium-card {
+  margin-top: -4rem;
+  padding: 1.5rem 1rem 1.25rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* --- Podium --- */
+
+.lb-podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.podium-place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 1 0;
+  max-width: 11rem;
+}
+
+.medal { font-size: 1.3rem; line-height: 1; margin-bottom: 0.25rem; }
+
+.podium-avatar {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  object-fit: cover;
+  background: color-mix(in srgb, #{$sky-mid} 18%, white);
+  border: 4px solid #fff;
+  box-shadow: 0 5px 16px rgba(15, 23, 32, 0.16);
+}
+
+.podium-name {
+  margin-top: 0.45rem;
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: $ink;
+  text-align: center;
+}
+
+.podium-score { font-weight: 800; font-size: 0.88rem; color: $sunset; }
+
+.podium-trait {
+  margin: 0.25rem 0 0.5rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: v.$border-radius-pill;
+  background: color-mix(in srgb, #{$sky-mid} 14%, white);
+  color: color-mix(in srgb, #{$sky-deep} 85%, black);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.plinth {
+  width: 100%;
+  border-radius: v.$border-radius-sm v.$border-radius-sm 0 0;
+  background: linear-gradient(180deg, $sky-mid, $sky-deep);
+  color: #fff;
+  display: grid;
+  place-items: start center;
+  padding-top: 0.6rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.podium-place.first {
+  .medal { font-size: 1.7rem; }
+  .podium-avatar { width: 5.2rem; height: 5.2rem; }
+  .plinth { background: linear-gradient(180deg, color.adjust($sunset, $lightness: 8%), $sunset); }
+  .podium-score { font-size: 1rem; }
+}
+
+.podium-place.mine .podium-name::after {
+  content: ' (you)';
+  color: rgba(43, 45, 66, 0.45);
+}
+
+/* --- The rest of the field --- */
+
+.lb-section {
+  margin: 2rem 0 0.1rem;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: $ink;
+}
+
+.lb-section-sub {
+  margin: 0 0 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: rgba(43, 45, 66, 0.55);
+}
+
+.lb-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 1.25rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.lb-list--mine {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 2px dashed rgba(43, 45, 66, 0.12);
+}
+
+.lb-row {
+  display: grid;
+  grid-template-columns: 2.25rem 2.75rem 1fr auto;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: v.$border-radius;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(15, 23, 32, 0.06);
+  transition: transform 0.15s ease;
+
+  &:hover { transform: translateX(3px); }
+
+  &.mine {
+    background: color-mix(in srgb, #{$sunset} 12%, white);
+    box-shadow: 0 3px 16px rgba(217, 135, 63, 0.26);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-row { transition: none; &:hover { transform: none; } }
+}
+
+.lb-rank {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, #{$sky-mid} 16%, white);
+  color: $sky-deep;
+  font-weight: 800;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-avatar {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  object-fit: cover;
+  background: color-mix(in srgb, #{$sky-mid} 14%, white);
+}
+
+.lb-who {
+  min-width: 0;
+
+  strong { display: block; color: $ink; font-size: 0.95rem; }
+
+  em {
+    font-style: normal;
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-left: 0.4rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: v.$border-radius-pill;
+    background: $sunset;
+    color: #fff;
+  }
+
+  small {
+    display: block;
+    margin-top: 0.1rem;
+    font-size: 0.78rem;
+    color: rgba(43, 45, 66, 0.55);
+  }
+}
+
+.lb-score {
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: color-mix(in srgb, #{$sunset} 80%, black);
+  padding: 0.3rem 0.85rem;
+  border-radius: v.$border-radius-pill;
+  background: color-mix(in srgb, #{$sunset} 16%, white);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Encouragement --- */
+
+.lb-cheer {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 1.5rem 1.25rem 0;
+  padding: 1rem 1.2rem;
+  border-radius: v.$border-radius;
+  background: color-mix(in srgb, #{$sunset} 12%, white);
+  border: 1.5px solid color-mix(in srgb, #{$sunset} 28%, white);
+}
+
+.cheer-mascot {
+  width: 3rem;
+  height: 3rem;
+  flex: none;
+  object-fit: contain;
+}
+
+.cheer-copy {
+  flex: 1;
+  min-width: 0;
+
+  strong { display: block; font-size: 0.95rem; color: $ink; }
+  p { margin: 0.1rem 0 0.55rem; font-size: 0.85rem; color: rgba(43, 45, 66, 0.7); }
+}
+
+.cheer-bar {
+  height: 0.5rem;
+  border-radius: v.$border-radius-pill;
+  background: rgba(255, 255, 255, 0.75);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, color.adjust($sunset, $lightness: 10%), $sunset);
+  }
+}
+
+.lb-loading,
+.lb-foot {
+  text-align: center;
+  color: rgba(43, 45, 66, 0.55);
+  font-size: 0.82rem;
+}
+
+.lb-foot { margin: 1.75rem 1.25rem 0; line-height: 1.6; }
+
+.lb-empty {
+  text-align: center;
+  padding: 2.25rem 1.25rem;
+  margin-top: -4rem;
+  position: relative;
+  z-index: 1;
+
+  .empty-mascot { width: 4.5rem; height: 4.5rem; object-fit: contain; }
+  h2 { margin: 0.5rem 0 0.3rem; font-size: 1.1rem; color: $ink; }
+  p { margin: 0; font-size: 0.9rem; color: rgba(43, 45, 66, 0.6); }
+}
+
+@media (max-width: 42rem) {
+  .lb-hero h1 { font-size: 1.9rem; }
+  .lb-hero { padding-bottom: 5rem; }
+  .lb-card, .lb-list, .lb-cheer, .lb-foot { margin-left: 0.75rem; margin-right: 0.75rem; }
+  .lb-list { padding: 0; }
+  .lb-podium { gap: 0.4rem; }
+  .podium-avatar { width: 3.1rem; height: 3.1rem; }
+  .podium-place.first .podium-avatar { width: 4rem; height: 4rem; }
+  .podium-trait { font-size: 0.6rem; }
+  .lb-row { grid-template-columns: 1.8rem 2.25rem 1fr auto; gap: 0.55rem; padding: 0.6rem 0.8rem; }
+}

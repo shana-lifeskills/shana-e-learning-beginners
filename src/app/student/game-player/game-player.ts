@@ -8,6 +8,13 @@ import { Student } from '../../core/models/user.model';
 import { Exercise, Module } from '../../core/models/module.model';
 import { ExerciseView, ExerciseAnswer } from '../exercise-view/exercise-view';
 import { MatchingGameStepView } from '../matching-game-step-view/matching-game-step-view';
+import { SortingGameStepView } from '../sorting-game-step-view/sorting-game-step-view';
+import { SolutionMatchGameStepView } from '../solution-match-game-step-view/solution-match-game-step-view';
+import { PlaceSortGameStepView } from '../place-sort-game-step-view/place-sort-game-step-view';
+import { SequenceOrderGameStepView } from '../sequence-order-game-step-view/sequence-order-game-step-view';
+import { WordBuilderGameStepView } from '../word-builder-game-step-view/word-builder-game-step-view';
+import { OddOneOutGameStepView } from '../odd-one-out-game-step-view/odd-one-out-game-step-view';
+import { PatternCompleteGameStepView } from '../pattern-complete-game-step-view/pattern-complete-game-step-view';
 
 /**
  * A pure "just play" screen for `category: 'game'` modules — no lesson map,
@@ -23,7 +30,17 @@ import { MatchingGameStepView } from '../matching-game-step-view/matching-game-s
 @Component({
   selector: 'app-game-player',
   standalone: true,
-  imports: [ExerciseView, MatchingGameStepView],
+  imports: [
+    ExerciseView,
+    MatchingGameStepView,
+    SortingGameStepView,
+    SolutionMatchGameStepView,
+    PlaceSortGameStepView,
+    SequenceOrderGameStepView,
+    WordBuilderGameStepView,
+    OddOneOutGameStepView,
+    PatternCompleteGameStepView,
+  ],
   templateUrl: './game-player.html',
   styleUrl: './game-player.scss',
 })
@@ -76,7 +93,7 @@ export class GamePlayer implements OnInit {
     this.currentIndex.update((i) => i + 1);
   }
 
-  onMatchingContinued(): void {
+  onStepContinued(): void {
     this.awardStarForCurrentExercise();
     this.currentIndex.update((i) => i + 1);
   }

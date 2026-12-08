@@ -1,7 +1,14 @@
 <div class="stepper">
+  <header class="onboarding-head">
+    <h1>You're in! Let's finish setting up</h1>
+    <p>
+      Your payment went through. A few details about your child and we're done — this takes a couple of
+      minutes and we only ask once.
+    </p>
+  </header>
+
   <div class="parent-assist-banner">
-    👪 <strong>Parents/guardians:</strong> please help your child complete this form, and also assist them during the log in
-    process.
+    👪 <strong>Parents/guardians:</strong> please help your child complete this form.
   </div>
 
   <div class="step-progress">
@@ -79,14 +86,10 @@
           </div>
         </div>
 
-        @if (ageGroupMismatch()) {
+        @if (derivedAgeGroup(); as group) {
           <div class="age-group-warning">
-            ⚠️ You selected <strong>{{ selectedAccountType() === 'beginner' ? 'Beginner' : 'Advanced' }}</strong>, but
-            based on this age, this account should be
-            <strong>{{ derivedAgeGroup() === 'beginner' ? 'Beginner' : 'Advanced' }}</strong>.
-            <button type="button" class="link-btn" (click)="acceptDerivedAgeGroup()">
-              Switch to {{ derivedAgeGroup() === 'beginner' ? 'Beginner' : 'Advanced' }} instead
-            </button>
+            📚 This age puts {{ form.controls.firstName.value || 'your child' }} in the
+            <strong>{{ group === 'beginner' ? 'Beginner' : 'Advanced' }}</strong> programme.
           </div>
         }
 
@@ -117,11 +120,11 @@
       </section>
     }
 
-    <!-- Step 1: Parent/Guardian & Login -->
+    <!-- Step 1: Parent/Guardian -->
     @if (currentStep() === 1) {
       <section class="step-section">
         <h2>Parent/Guardian Information</h2>
-        <p class="step-hint">This email and password will be used to sign in — parents, please keep them safe and help your child log in.</p>
+        <p class="step-hint">So we can reach a grown-up about lessons, progress and anything urgent.</p>
 
         <div class="mb-2">
           <label class="form-label" for="parentGuardianName">Parent/Guardian's name *</label>
@@ -148,33 +151,6 @@
           </div>
         </div>
 
-        <div class="mb-2">
-          <label class="form-label" for="email">Email (used to sign in) *</label>
-          <input id="email" type="email" class="form-control" formControlName="email" placeholder="you@shanalifeskills.school" autocomplete="email" />
-          @if (fieldInvalid('email')) {
-            <small class="field-error">That email doesn't look quite right yet.</small>
-          }
-        </div>
-
-        <div class="mb-2">
-          <label class="form-label" for="password">Password *</label>
-          <div class="password-field">
-            <input
-              id="password"
-              [type]="showPassword() ? 'text' : 'password'"
-              class="form-control"
-              formControlName="password"
-              placeholder="At least 8 characters"
-              autocomplete="new-password"
-            />
-            <button type="button" class="toggle-visibility" (click)="togglePasswordVisibility()" [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
-              {{ showPassword() ? '🙈' : '👁️' }}
-            </button>
-          </div>
-          @if (fieldInvalid('password')) {
-            <small class="field-error">Passwords need at least 8 characters.</small>
-          }
-        </div>
       </section>
     }
 

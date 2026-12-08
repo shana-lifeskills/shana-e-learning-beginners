@@ -34,6 +34,16 @@ export interface Student extends BaseUser {
   ageGroup: AgeGroup;
   /** Whether this student has paid for module access. Modules stay locked behind a payment prompt until this is true. */
   hasPaid: boolean;
+  /** YYYY-MM-DD, captured at signup because the tier derives from it. Null
+   *  for accounts created before signup asked for it. */
+  dateOfBirth?: string | null;
+  /** The plan they're currently on, or null if they've never subscribed.
+   *  Unlike `hasPaid` (ever paid, at any time) this is their standing today. */
+  subscription?: { kind: string; name: string; expiresAt: string; state: 'active' | 'grace' | 'expired' } | null;
+  /** Whether the child-registration form is done. Signup collects only name,
+   *  email, password and date of birth; the rest is asked for after the first
+   *  payment, and this is what stops them being asked twice. */
+  hasCompletedOnboarding: boolean;
 }
 
 export interface Trainer extends BaseUser {

@@ -9,12 +9,14 @@ import { ModuleWithProgress } from '../../core/models/module.model';
 import { RewardTotals } from '../../core/models/gamification.model';
 import { PaymentModal } from '../../shared/components/payment-modal/payment-modal';
 import { VerifyEmailBanner } from '../../shared/components/verify-email-banner/verify-email-banner';
-import { levelIndexOf } from '../../core/services/levels';
+import { SubscriptionBanner } from '../../shared/components/subscription-banner/subscription-banner';
+import { LEVEL_ORDER, levelIndexOf } from '../../core/services/levels';
+import { lessonsOnly } from '../lessons-only';
 
 @Component({
   selector: 'app-dashboard-advanced',
   standalone: true,
-  imports: [CommonModule, RouterLink, PaymentModal, VerifyEmailBanner],
+  imports: [CommonModule, RouterLink, PaymentModal, VerifyEmailBanner, SubscriptionBanner],
   templateUrl: './dashboard-advanced.html',
   styleUrl: './dashboard-advanced.scss',
 })
@@ -44,28 +46,62 @@ export class DashboardAdvanced implements OnInit {
   /** The module a student just clicked "Pay to unlock" on — null when the modal is closed. */
   readonly payingModule = signal<ModuleWithProgress | null>(null);
 
-  /** Other modules in the clicked module's Level that are payment-locked
-   *  (not Level-locked) — the pool a bundle purchase can pick its other
-   *  modules from. */
+  /** Every other module this student could buy — the pool the multi-module
+   *  plans pick from. Deliberately NOT limited to the clicked module's Level:
+   *  a 6-month plan asks for nine modules and a single Level holds three, so
+   *  a Level-scoped pool would make the longer plans impossible to complete.
+   *  Level order still decides when a module can be started. */
   readonly bundleCandidates = computed(() => {
     const module = this.payingModule();
     if (!module) return [];
     return this.modules()
-      .filter((m) => m.id !== module.id && m.trackName === module.trackName && m.lockReason === 'payment')
+      .filter((m) => m.id !== module.id && m.category !== 'game' && m.locked)
       .map((m) => ({ id: m.id, title: m.title }));
   });
 
-  // No XP/leveling system exists yet for the advanced tier — these numbers
-  // preview the target layout and will be replaced once that's built.
-  readonly level = 7;
-  readonly xpToNextLevel = 260;
+  /** Each Level the student actually has modules in, with how far through it
+   *  they are. Games and untracked modules are excluded — they're exempt from
+   *  Level-gating, so counting them would make a Level look unfinishable. */
+  readonly levelProgress = computed(() => {
+    const tracked = this.modules().filter((m) => m.category !== 'game' && levelIndexOf(m.trackName) >= 0);
+    return LEVEL_ORDER.map((trackName, index) => {
+      const inLevel = tracked.filter((m) => m.trackName === trackName);
+      return {
+        number: index + 1,
+        trackName,
+        total: inLevel.length,
+        completed: inLevel.filter((m) => m.status === 'completed').length,
+      };
+    }).filter((level) => level.total > 0);
+  });
+
+  /** The Level the student is on: the first one they haven't finished. Once
+   *  everything is done they stay on the last Level rather than being shown a
+   *  Level that doesn't exist. Null until modules have loaded. */
+  readonly currentLevel = computed(() => {
+    const levels = this.levelProgress();
+    if (levels.length === 0) return null;
+    return levels.find((level) => level.completed < level.total) ?? levels[levels.length - 1];
+  });
+
+  /** The line under the greeting — what's actually left, not an invented XP
+   *  figure. (This banner previously hardcoded "Level 7 · 260 XP" for every
+   *  student, including ones who hadn't finished Level 1.) */
+  readonly levelSubtitle = computed(() => {
+    const level = this.currentLevel();
+    if (!level) return 'Pick a module to get started.';
+    const left = level.total - level.completed;
+    if (left === 0) return "You've finished every Level — nice work. Revisit anything you like.";
+    if (level.completed === 0) return `${level.trackName} is up first. One module today gets you going.`;
+    return `${left} ${left === 1 ? 'module' : 'modules'} left to finish Level ${level.number}.`;
+  });
 
   ngOnInit(): void {
     const student = this.student();
     if (!student) return;
 
     this.studentService.getModulesForStudent(student.id).subscribe((modules) => {
-      this.modules.set(modules);
+      this.modules.set(lessonsOnly(modules));
       this.loading.set(false);
     });
     this.studentService.getRewardTotals(student.id).subscribe((totals) => this.totals.set(totals));
@@ -95,12 +131,48 @@ export class DashboardAdvanced implements OnInit {
     return levelNumber > 0 ? `Level ${levelNumber}` : (module.trackName ?? module.category);
   }
 
+  /** Re-asks the server what's unlocked. Entitlement changes outside this
+   *  component's knowledge — a cancellation, a payment — and the card list
+   *  was fetched once on load, so it has to be told to look again. */
+  /** Opens checkout with no module behind it — a renewal buys a plan, not a
+   *  particular lesson, so the student picks the whole allowance. */
+  readonly renewing = signal(false);
+
+  startRenewal(): void {
+    this.renewing.set(true);
+  }
+
+  /** Every module they could spend a renewal on. Unlike bundleCandidates
+   *  this isn't anchored to a clicked module, so nothing is excluded. */
+  readonly renewalCandidates = computed(() =>
+    this.modules()
+      .filter((m) => m.category !== 'game' && m.locked)
+      .map((m) => ({ id: m.id, title: m.title }))
+  );
+
+  onRenewed(): void {
+    this.renewing.set(false);
+    this.reloadModules();
+  }
+
+  reloadModules(): void {
+    const student = this.student();
+    if (!student) return;
+    this.studentService.getModulesForStudent(student.id).subscribe((modules) => this.modules.set(lessonsOnly(modules)));
+  }
+
   onPaymentSuccess(): void {
     const student = this.student();
     const module = this.payingModule();
     this.payingModule.set(null);
-    this.studentService.getModulesForStudent(student.id).subscribe((modules) => this.modules.set(modules));
+    this.studentService.getModulesForStudent(student.id).subscribe((modules) => this.modules.set(lessonsOnly(modules)));
     this.sidekick.say(`"${module?.title}" is unlocked, ${student.firstName}! 🎉`, 'wave', 4000);
+
+    // The child-registration form is asked for here, once, straight after
+    // the first payment — it's deliberately not part of signup any more.
+    if (!student.hasCompletedOnboarding) {
+      this.router.navigate(['/student/onboarding']);
+    }
   }
 
   buttonLabel(module: ModuleWithProgress): string {

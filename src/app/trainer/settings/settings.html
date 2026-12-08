@@ -1,0 +1,248 @@
+<div class="settings-page">
+  <div class="page-head">
+    <div>
+      <a routerLink="/admin" class="back-link">← Dashboard</a>
+      <h1>Settings</h1>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <p class="loading-copy">Loading prices…</p>
+  } @else if (settings(); as saved) {
+    <section class="panel">
+      <header class="panel-head">
+        <div>
+          <h2>Subscription plans</h2>
+          <p>
+            What's on sale. Retiring a plan stops it being offered — anyone already on it keeps their
+            access until it expires, and their payment still shows the plan's name.
+          </p>
+        </div>
+        @if (canEdit() && editingKey() === null) {
+          <button type="button" class="primary-btn" (click)="startAdd()">+ Add plan</button>
+        }
+      </header>
+
+      @if (plansLoading()) {
+        <p class="loading-copy">Loading plans…</p>
+      } @else {
+        @if (planError()) {
+          <p class="error-copy">{{ planError() }}</p>
+        }
+
+        <table class="plan-table">
+          <thead>
+            <tr>
+              <th>Plan</th>
+              <th>Length</th>
+              <th>Opens</th>
+              <th>Price</th>
+              <th>On it now</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (plan of activePlans(); track plan.key) {
+              <tr>
+                <td><strong>{{ plan.name }}</strong><small>{{ plan.key }}</small></td>
+                <td>{{ monthsLabel(plan) }}</td>
+                <td>{{ moduleCountLabel(plan) }}</td>
+                <td class="amount">{{ cedis(plan.amountPesewas) }}</td>
+                <td>{{ plan.activeSubscriptions }}</td>
+                <td class="row-actions">
+                  @if (canEdit()) {
+                    <button type="button" class="link-btn" (click)="startEdit(plan)" [disabled]="planBusy()">Edit</button>
+                    <button type="button" class="link-btn danger" (click)="askRetire(plan)" [disabled]="planBusy()">Retire</button>
+                  }
+                </td>
+              </tr>
+            }
+            @for (plan of retiredPlans(); track plan.key) {
+              <tr class="retired">
+                <td><strong>{{ plan.name }}</strong><small>{{ plan.key }} · retired</small></td>
+                <td>{{ monthsLabel(plan) }}</td>
+                <td>{{ moduleCountLabel(plan) }}</td>
+                <td class="amount">{{ cedis(plan.amountPesewas) }}</td>
+                <td>{{ plan.activeSubscriptions }}</td>
+                <td class="row-actions">
+                  @if (canEdit()) {
+                    <button type="button" class="link-btn" (click)="restorePlan(plan)" [disabled]="planBusy()">
+                      Put back on sale
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        @if (editingKey() !== null) {
+          <div class="plan-form">
+            <h3>{{ editingKey() === '' ? 'New plan' : 'Edit plan' }}</h3>
+            <div class="plan-form-grid">
+              @if (editingKey() === '') {
+                <label>
+                  <span>Key</span>
+                  <input type="text" [value]="planDraft().key" (input)="setDraft('key', $any($event.target).value)" placeholder="termly" />
+                  <small>Lowercase, no spaces. Can't change later.</small>
+                </label>
+              }
+              <label>
+                <span>Name</span>
+                <input type="text" [value]="planDraft().name" (input)="setDraft('name', $any($event.target).value)" placeholder="School Term" />
+              </label>
+              <label>
+                <span>Length (months)</span>
+                <input type="number" min="1" [value]="planDraft().months" (input)="setDraft('months', $any($event.target).value)" />
+              </label>
+              <label>
+                <span>Modules</span>
+                <input type="number" min="1" [value]="planDraft().moduleCount ?? ''" (input)="setDraft('moduleCount', $any($event.target).value)" placeholder="Leave blank for all" />
+                <small>Blank = every module.</small>
+              </label>
+              <label>
+                <span>Price (GH₵)</span>
+                <input type="number" min="0.01" step="0.01" [value]="draftCedis()" (input)="setDraft('amountPesewas', $any($event.target).value)" />
+              </label>
+            </div>
+            <div class="plan-form-actions">
+              <button type="button" class="ghost-btn" (click)="cancelEdit()">Cancel</button>
+              <button type="button" class="primary-btn" (click)="savePlan()" [disabled]="planBusy()">
+                {{ planBusy() ? 'Saving…' : 'Save plan' }}
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (retiring(); as plan) {
+          <div class="retire-confirm">
+            <strong>Retire "{{ plan.name }}"?</strong>
+            It stops being offered straight away.
+            @if (plan.activeSubscriptions > 0) {
+              <span class="warn">
+                {{ plan.activeSubscriptions }} {{ plan.activeSubscriptions === 1 ? 'student is' : 'students are' }}
+                on it — they keep their access until it expires.
+              </span>
+            } @else {
+              <span>Nobody is on it.</span>
+            }
+            You can put it back on sale later.
+            <span class="confirm-actions">
+              <button type="button" class="link-btn" (click)="dismissRetire()">Keep it</button>
+              <button type="button" class="primary-btn" (click)="confirmRetire()" [disabled]="planBusy()">Retire</button>
+            </span>
+          </div>
+        }
+      }
+    </section>
+
+    <section class="panel">
+      <header class="panel-head">
+        <h2>One-off purchase price</h2>
+        <p>
+          What students are charged at checkout. Enter amounts in cedis. Changes take effect
+          immediately for anyone who hasn't already paid — existing subscriptions keep the price
+          they were bought at.
+        </p>
+      </header>
+
+      @if (!canEdit()) {
+        <p class="readonly-note">👀 You can see prices here, but only an admin can change them.</p>
+      }
+
+      <h3 class="group-title">One-off purchases</h3>
+      @for (field of oneOffFields; track field.key) {
+        <div class="price-row">
+          <div class="price-label">
+            <strong>{{ field.label }}</strong>
+            <small>{{ field.hint }}</small>
+          </div>
+          <div class="price-input">
+            <span class="currency">GH₵</span>
+            <input
+              type="number"
+              min="0.01"
+              step="0.01"
+              [value]="draft()[field.key]"
+              (input)="setPrice(field.key, $any($event.target).value)"
+              [disabled]="!canEdit() || saving()"
+            />
+          </div>
+          <div class="price-meta">
+            @if (isChangedFromDefault(field.key)) {
+              <span class="changed">Default {{ defaultLabel(field.key) }}</span>
+              @if (canEdit()) {
+                <button type="button" class="link-btn" (click)="reset(field.key)" [disabled]="saving()">Reset</button>
+              }
+            }
+          </div>
+        </div>
+      }
+
+      @if (error()) {
+        <p class="error-copy">{{ error() }}</p>
+      }
+
+      @if (canEdit()) {
+        <div class="panel-actions">
+          @if (savedAt()) {
+            <span class="saved-note">✓ Saved</span>
+          }
+          <button type="button" class="primary-btn" (click)="save()" [disabled]="saving() || !dirty()">
+            {{ saving() ? 'Saving…' : 'Save prices' }}
+          </button>
+        </div>
+      }
+    </section>
+
+    <section class="panel">
+      <header class="panel-head">
+        <h2>What students will see</h2>
+        <p>
+          Discounts aren't set by hand — each one is worked out from the 1 month price, so the
+          saving shown on the checkout screen is always the saving actually given.
+        </p>
+      </header>
+
+      <table class="preview-table">
+        <thead>
+          <tr>
+            <th>Plan</th>
+            <th>Price</th>
+            <th>Per month</th>
+            <th>At monthly rate</th>
+            <th>Saving</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (plan of saved.plans.subscriptions; track plan.kind) {
+            <tr>
+              <td>{{ plan.months }} {{ plan.months === 1 ? 'month' : 'months' }}</td>
+              <td class="amount">{{ cedis(plan.amountPesewas) }}</td>
+              <td>{{ cedis(plan.perMonthPesewas) }}</td>
+              <td>{{ cedis(plan.listPesewas) }}</td>
+              <td>
+                @if (plan.discountPercent > 0) {
+                  <span class="saving">{{ plan.discountPercent }}% off</span>
+                } @else if (plan.discountPercent < 0) {
+                  <span class="overpriced">{{ -plan.discountPercent }}% more than paying monthly</span>
+                } @else {
+                  <span class="muted">—</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      @if (dirty()) {
+        <p class="dirty-note">⚠️ This preview shows the saved prices. Save to see your changes here.</p>
+      }
+    </section>
+  } @else {
+    <div class="empty-state">
+      <span class="art">⚙️</span>
+      <p>{{ error() ?? 'Could not load pricing settings.' }}</p>
+    </div>
+  }
+</div>

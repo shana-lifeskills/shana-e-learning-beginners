@@ -11,12 +11,14 @@ import { RewardShelf } from '../../shared/components/reward-shelf/reward-shelf';
 import { OllieMascot } from '../../shared/components/ollie-mascot/ollie-mascot';
 import { PaymentModal } from '../../shared/components/payment-modal/payment-modal';
 import { VerifyEmailBanner } from '../../shared/components/verify-email-banner/verify-email-banner';
+import { SubscriptionBanner } from '../../shared/components/subscription-banner/subscription-banner';
 import { levelIndexOf } from '../../core/services/levels';
+import { lessonsOnly } from '../lessons-only';
 
 @Component({
   selector: 'app-student-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, RewardShelf, OllieMascot, PaymentModal, VerifyEmailBanner],
+  imports: [CommonModule, RouterLink, RewardShelf, OllieMascot, PaymentModal, VerifyEmailBanner, SubscriptionBanner],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
@@ -35,15 +37,16 @@ export class Dashboard implements OnInit {
   /** The module a student just clicked "Pay to unlock" on — null when the modal is closed. */
   readonly payingModule = signal<ModuleWithProgress | null>(null);
 
-  /** Other modules in the clicked module's Level that are payment-locked
-   *  (not Level-locked) — the pool a bundle purchase can pick its other
-   *  modules from, since bundling in a still-Level-locked module would be
-   *  useless (it'd stay locked regardless). */
+  /** Every other module this student could buy — the pool the multi-module
+   *  plans pick from. Deliberately NOT limited to the clicked module's Level:
+   *  a 6-month plan asks for nine modules and a single Level holds three, so
+   *  a Level-scoped pool would make the longer plans impossible to complete.
+   *  Level order still decides when a module can be started. */
   readonly bundleCandidates = computed(() => {
     const module = this.payingModule();
     if (!module) return [];
     return this.modules()
-      .filter((m) => m.id !== module.id && m.trackName === module.trackName && m.lockReason === 'payment')
+      .filter((m) => m.id !== module.id && m.category !== 'game' && m.locked)
       .map((m) => ({ id: m.id, title: m.title }));
   });
 
@@ -73,7 +76,7 @@ export class Dashboard implements OnInit {
     if (!student) return;
 
     this.studentService.getModulesForStudent(student.id).subscribe((modules) => {
-      this.modules.set(modules);
+      this.modules.set(lessonsOnly(modules));
       this.loading.set(false);
     });
     this.studentService.getRewardTotals(student.id).subscribe((totals) => this.totals.set(totals));
@@ -110,12 +113,48 @@ export class Dashboard implements OnInit {
     this.router.navigate(['/student/module', module.id]);
   }
 
+  /** Re-asks the server what's unlocked. Entitlement changes outside this
+   *  component's knowledge — a cancellation, a payment — and the card list
+   *  was fetched once on load, so it has to be told to look again. */
+  /** Opens checkout with no module behind it — a renewal buys a plan, not a
+   *  particular lesson, so the student picks the whole allowance. */
+  readonly renewing = signal(false);
+
+  startRenewal(): void {
+    this.renewing.set(true);
+  }
+
+  /** Every module they could spend a renewal on. Unlike bundleCandidates
+   *  this isn't anchored to a clicked module, so nothing is excluded. */
+  readonly renewalCandidates = computed(() =>
+    this.modules()
+      .filter((m) => m.category !== 'game' && m.locked)
+      .map((m) => ({ id: m.id, title: m.title }))
+  );
+
+  onRenewed(): void {
+    this.renewing.set(false);
+    this.reloadModules();
+  }
+
+  reloadModules(): void {
+    const student = this.student();
+    if (!student) return;
+    this.studentService.getModulesForStudent(student.id).subscribe((modules) => this.modules.set(lessonsOnly(modules)));
+  }
+
   onPaymentSuccess(): void {
     const student = this.student();
     const module = this.payingModule();
     this.payingModule.set(null);
-    this.studentService.getModulesForStudent(student.id).subscribe((modules) => this.modules.set(modules));
+    this.studentService.getModulesForStudent(student.id).subscribe((modules) => this.modules.set(lessonsOnly(modules)));
     this.sidekick.say(`"${module?.title}" is unlocked, ${student.firstName}! 🎉`, 'wave', 4000);
+
+    // The child-registration form is asked for here, once, straight after
+    // the first payment — it's deliberately not part of signup any more.
+    if (!student.hasCompletedOnboarding) {
+      this.router.navigate(['/student/onboarding']);
+    }
   }
 
   buttonLabel(module: ModuleWithProgress): string {

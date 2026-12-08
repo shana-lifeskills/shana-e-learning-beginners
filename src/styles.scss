@@ -8,7 +8,14 @@ html {
 
 html, body {
   height: 100%;
-  background: linear-gradient(180deg, #f5fafa 0%, #eaf3f3 100%);
+  // The gradient is sized to the viewport box, so on a page taller than the
+  // screen it used to TILE — restarting at its light end exactly one
+  // viewport down and leaving a hard seam across the page. no-repeat stops
+  // the tiling, and the matching background-color carries the gradient's end
+  // shade down the rest of the scroll.
+  background-color: #eaf3f3;
+  background-image: linear-gradient(180deg, #f5fafa 0%, #eaf3f3 100%);
+  background-repeat: no-repeat;
 }
 
 body {
@@ -69,4 +76,117 @@ h1, h2, h3, h4, h5 {
 
   &:active { transform: scale(0.95); }
   &:hover { color: $color-navy-text; }
+}
+
+/* --- ng-select ---------------------------------------------------------
+   The library's own theme, then our skin on top: pill-shaped like the other
+   filter controls, with the caret sitting in from the right edge rather than
+   hard against it. Styled globally because ng-select renders its dropdown in
+   an overlay outside the component's view encapsulation, so a component
+   stylesheet can't reach the panel. */
+@import '@ng-select/ng-select/themes/default.theme.css';
+
+.ng-select {
+  font-size: 0.85rem;
+  font-weight: 700;
+
+  .ng-select-container {
+    min-height: 2.6rem;
+    border: 2px solid rgba(43, 45, 66, 0.1);
+    border-radius: $border-radius-pill;
+    background: #fff;
+    color: $color-navy-text;
+    padding: 0 0.5rem 0 1.1rem;
+  }
+
+  &.ng-select-opened > .ng-select-container,
+  &.ng-select-focused:not(.ng-select-opened) > .ng-select-container {
+    border-color: $color-coral;
+    box-shadow: none;
+  }
+
+  /* The caret: spaced away from the edge, close to the label. */
+  .ng-arrow-wrapper {
+    width: 1.4rem;
+    padding-right: 0.5rem;
+  }
+
+  .ng-value-container { padding-left: 0; }
+  .ng-clear-wrapper { color: rgba(43, 45, 66, 0.4); }
+}
+
+.ng-dropdown-panel {
+  border: 2px solid rgba(43, 45, 66, 0.08);
+  border-radius: $border-radius-sm;
+  box-shadow: 0 10px 30px rgba(15, 23, 32, 0.12);
+  overflow: hidden;
+  margin-top: 0.3rem;
+
+  .ng-option {
+    padding: 0.6rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: $color-navy-text;
+  }
+
+  .ng-option.ng-option-marked { background: $color-cream-bg; }
+
+  .ng-option.ng-option-selected,
+  .ng-option.ng-option-selected.ng-option-marked {
+    background: color-mix(in srgb, $color-leaf 16%, white);
+    font-weight: 800;
+  }
+}
+
+/* Inside the admin filter rows and modals the control is laid out by the
+   surrounding grid/flex, so it mustn't also impose a width of its own. */
+.filter-row .ng-select,
+.field .ng-select {
+  min-width: 12rem;
+}
+
+/* Squarer corners inside form cards, matching the inputs beside them. */
+.field .ng-select .ng-select-container {
+  border-radius: $border-radius-sm;
+  padding-left: 0.75rem;
+}
+
+/* --- Print -------------------------------------------------------------
+   What ends up on paper (or in a Save-as-PDF file) is this page without the
+   app around it: no sidebar, header, footer, mascot or controls, since none
+   of them mean anything on a printed sheet. Everything else keeps its real
+   stylesheet, so the print matches the screen. */
+@media print {
+  html, body {
+    background: #fff;
+    /* The screen gradient would otherwise tile across every page. */
+    background-image: none;
+  }
+
+  app-header,
+  app-sidebar,
+  app-footer,
+  app-sidekick,
+  app-celebration-overlay,
+  .no-print {
+    display: none !important;
+  }
+
+  .app-shell,
+  .app-shell-body,
+  .app-shell-content {
+    display: block !important;
+    min-height: 0 !important;
+  }
+
+  /* Tell the browser to keep our background colours — badges and tiles are
+     unreadable as white-on-white outlines without them. */
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  @page {
+    margin: 14mm;
+  }
 }

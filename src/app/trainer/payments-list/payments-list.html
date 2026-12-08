@@ -4,6 +4,12 @@
       <a routerLink="/admin" class="back-link">← Dashboard</a>
       <h1>Payments</h1>
     </div>
+
+    @if (!loading() && payments().length > 0) {
+      <button type="button" class="export-btn" (click)="exportCsv()" [disabled]="filteredPayments().length === 0">
+        ⬇ Export CSV
+      </button>
+    }
   </div>
 
   @if (loading()) {
@@ -29,12 +35,17 @@
         (input)="updateSearch($any($event.target).value)"
       />
 
-      <select class="filter-select" [value]="statusFilter()" (change)="setStatusFilter($any($event.target).value)">
-        <option value="all">All statuses</option>
-        <option value="success">✓ Success</option>
-        <option value="pending">⏳ Pending</option>
-        <option value="failed">✕ Failed</option>
-      </select>
+      <ng-select
+        class="filter-select"
+        [items]="statusFilterOptions"
+        bindValue="value"
+        bindLabel="label"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="setStatusFilter($event)"
+        [clearable]="false"
+        [searchable]="false"
+        placeholder="All statuses"
+      />
 
       <div class="date-range">
         <input type="date" class="filter-date" [value]="fromDate()" (change)="updateFromDate($any($event.target).value)" aria-label="From date" />
@@ -58,8 +69,9 @@
         <table class="payments-table">
           <thead>
             <tr>
+              <th class="row-num-cell">#</th>
               <th>Student</th>
-              <th>Module</th>
+              <th>Paid for</th>
               <th>Amount</th>
               <th>Method</th>
               <th>Status</th>
@@ -67,8 +79,9 @@
             </tr>
           </thead>
           <tbody>
-            @for (payment of filteredPayments(); track payment.id) {
+            @for (payment of pagedPayments(); track payment.id; let i = $index) {
               <tr>
+                <td class="row-num-cell">{{ rowNumber(i) }}</td>
                 <td>
                   @if (payment.student; as s) {
                     <strong>{{ s.firstName }} {{ s.lastName }}</strong>
@@ -77,7 +90,15 @@
                     <span class="muted">Unknown student</span>
                   }
                 </td>
-                <td>{{ payment.moduleTitle ?? '—' }}</td>
+                <td>
+                  {{ purchaseLabel(payment) }}
+                  @if (payment.expiresAt && payment.status === 'success') {
+                    <small>until {{ dateLabel(payment.expiresAt) }}</small>
+                  }
+                  @if (payment.note) {
+                    <small class="note" [title]="payment.note">📝 {{ payment.note }}</small>
+                  }
+                </td>
                 <td class="amount-cell">{{ amountLabel(payment) }}</td>
                 <td>{{ channelLabel(payment) }}</td>
                 <td>
@@ -91,6 +112,14 @@
           </tbody>
         </table>
       </div>
+
+      <app-table-pagination
+        [page]="page()"
+        [totalItems]="filteredPayments().length"
+        [pageSize]="pageSize"
+        itemLabel="payments"
+        (pageChange)="setPage($event)"
+      />
     }
   }
 </div>

@@ -15,10 +15,12 @@ const STUDENT_NAV: NavItem[] = [
   { label: 'Home', icon: '🏠', link: '/student', exact: true },
   { label: 'Assignments', icon: '📝', link: '/student/assignments' },
   { label: 'Chat', icon: '💬', link: '/student/chat' },
-  { label: 'Meetings', icon: '📹', link: '/student/meetings' },
+  // Meetings stay hidden until the video rooms are private: a meet.jit.si
+  // link lets in anyone who has it, which isn't right for children's calls.
+  // { label: 'Meetings', icon: '📹', link: '/student/meetings' },
   { label: 'My Rewards', icon: '🏅', link: '/student/rewards' },
   { label: 'Games', icon: '🎮', link: '/student/games' },
-  { label: 'Leaderboard', icon: '🏆' },
+  { label: 'Leaderboard', icon: '🏆', link: '/student/leaderboard' },
   { label: 'Friends', icon: '👥' },
   { label: 'Settings', icon: '⚙️' },
 ];
@@ -27,10 +29,12 @@ const ADVANCED_STUDENT_NAV: NavItem[] = [
   { label: 'Home', icon: '🏠', link: '/student', exact: true },
   { label: 'Assignments', icon: '📝', link: '/student/assignments' },
   { label: 'Chat', icon: '💬', link: '/student/chat' },
-  { label: 'Meetings', icon: '📹', link: '/student/meetings' },
+  // Meetings stay hidden until the video rooms are private: a meet.jit.si
+  // link lets in anyone who has it, which isn't right for children's calls.
+  // { label: 'Meetings', icon: '📹', link: '/student/meetings' },
   { label: 'Rewards', icon: '🏅', link: '/student/rewards' },
   { label: 'Arcade', icon: '🎮', link: '/student/games' },
-  { label: 'Leaderboard', icon: '📊' },
+  { label: 'Leaderboard', icon: '📊', link: '/student/leaderboard' },
   { label: 'Crew', icon: '👥' },
   { label: 'Settings', icon: '⚙️' },
 ];
@@ -39,18 +43,18 @@ const TRAINER_NAV: NavItem[] = [
   { label: 'Home', icon: '🏠', link: '/admin', exact: true },
   { label: 'Students', icon: '🧑‍🎓', link: '/admin/students' },
   { label: 'Chat', icon: '💬', link: '/admin/chat' },
-  { label: 'Meetings', icon: '📹', link: '/admin/meetings' },
+  // { label: 'Meetings', icon: '📹', link: '/admin/meetings' },
   { label: 'Payments', icon: '🧾', link: '/admin/payments' },
   { label: 'All Modules', icon: '📘', link: '/admin/modules' },
   { label: 'Upload Module', icon: '⬆️', link: '/admin/modules/new' },
-  { label: 'Settings', icon: '⚙️' },
+  { label: 'Settings', icon: '⚙️', link: '/admin/settings' },
 ];
 
 const COACH_NAV: NavItem[] = [
   { label: 'Dashboard', icon: '📊', link: '/coach', exact: true },
   { label: 'Assignments', icon: '📝', link: '/coach/assignments' },
   { label: 'Chat', icon: '💬', link: '/coach/chat' },
-  { label: 'Meetings', icon: '📹', link: '/coach/meetings' },
+  // { label: 'Meetings', icon: '📹', link: '/coach/meetings' },
   { label: 'Students', icon: '👥', link: '/coach' },
   { label: 'Settings', icon: '⚙️' },
 ];

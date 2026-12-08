@@ -94,10 +94,20 @@
     } @else {
       <div class="progress-grid">
         @for (row of studentRows(); track row.student.id) {
-          <div class="progress-card">
+          <div
+            class="progress-card"
+            tabindex="0"
+            role="link"
+            [attr.aria-label]="'Open ' + row.student.firstName + ' ' + row.student.lastName"
+            (click)="openStudent(row.student.id)"
+            (keydown.enter)="openStudent(row.student.id)"
+            (keydown.space)="openStudent(row.student.id); $event.preventDefault()"
+          >
             <div class="progress-head">
               <div>
-                <strong>{{ row.student.firstName }} {{ row.student.lastName }}</strong>
+                <a class="student-link" [routerLink]="['/coach/students', row.student.id]">
+                  {{ row.student.firstName }} {{ row.student.lastName }}
+                </a>
                 <span class="age-group-badge" [class.advanced]="row.student.ageGroup === 'advanced'">
                   {{ row.student.ageGroup === 'advanced' ? 'Advanced' : 'Beginner' }}
                 </span>

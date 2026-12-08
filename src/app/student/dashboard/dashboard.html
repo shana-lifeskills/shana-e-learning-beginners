@@ -1,5 +1,6 @@
 <div class="dashboard-page">
   <app-verify-email-banner />
+  <app-subscription-banner (renewRequested)="startRenewal()" />
 
   @if (student(); as s) {
     <section class="welcome-banner">
@@ -72,6 +73,9 @@
                     ▷ {{ buttonLabel(module) }}
                   }
                 </button>
+                @if (module.alsoLevelLocked) {
+                  <small class="lock-note">Opens once you finish the previous level.</small>
+                }
               </div>
             }
           </div>
@@ -85,6 +89,15 @@
   @if (student(); as s) {
     <app-payment-modal [email]="s.email" [moduleId]="m.id" [moduleTitle]="m.title" [bundleCandidates]="bundleCandidates()" (closed)="payingModule.set(null)" (paid)="onPaymentSuccess()" />
   }
+}
+
+@if (renewing() && student(); as s) {
+  <app-payment-modal
+    [email]="s.email"
+    [bundleCandidates]="renewalCandidates()"
+    (closed)="renewing.set(false)"
+    (paid)="onRenewed()"
+  />
 }
 
 @if (showWelcome() && student(); as s) {

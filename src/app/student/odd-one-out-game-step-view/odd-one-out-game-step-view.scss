@@ -1,0 +1,138 @@
+@use '../../../assets/styles/variables' as v;
+
+/* ---- Odd one out (ooo) ---- */
+$ooo-ink: #2b2f3a;
+$ooo-accent: #a66dd4;
+$ooo-correct: #38b000;
+$ooo-wrong: #e0526b;
+
+.ooo {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.5rem clamp(0.75rem, 3vw, 1.5rem) 2.5rem;
+  text-align: center;
+}
+
+.ooo-title {
+  font-weight: 800;
+  color: $ooo-ink;
+  margin-bottom: 0.25rem;
+}
+
+.ooo-intro {
+  font-size: 0.9rem;
+  color: rgba($ooo-ink, 0.75);
+  margin-bottom: 0.4rem;
+}
+
+.ooo-progress {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: $ooo-accent;
+  margin-bottom: 1.25rem;
+}
+
+.ooo-question {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: $ooo-ink;
+  margin-bottom: 1rem;
+}
+
+.ooo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.75rem;
+}
+
+.ooo-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 1rem 0.5rem;
+  border: 2px solid rgba($ooo-ink, 0.12);
+  border-radius: 0.9rem;
+  background: v.$color-white;
+  color: $ooo-ink;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: $ooo-accent;
+  }
+
+  &--wrong {
+    border-color: $ooo-wrong;
+    animation: ooo-shake 0.4s;
+  }
+
+  &--correct {
+    border-color: $ooo-correct;
+    background: rgba($ooo-correct, 0.1);
+  }
+
+  &--dimmed { opacity: 0.45; }
+}
+
+.ooo-icon {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+@keyframes ooo-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* The border colour alone still says "wrong" without the motion. */
+@media (prefers-reduced-motion: reduce) {
+  .ooo-option--wrong { animation: none; }
+}
+
+.ooo-because {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border-radius: 0.9rem;
+  background: rgba($ooo-correct, 0.1);
+
+  p {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: $ooo-ink;
+    margin-bottom: 0.75rem;
+  }
+}
+
+.ooo-next,
+.ooo-continue {
+  border: none;
+  border-radius: v.$border-radius-pill;
+  background: $ooo-ink;
+  color: v.$color-white;
+  font-weight: 700;
+  padding: 0.65rem 1.5rem;
+  cursor: pointer;
+}
+
+.ooo-done {
+  padding: 1.5rem 0;
+
+  .ooo-done-icon { font-size: 2.5rem; }
+
+  p {
+    font-weight: 700;
+    color: $ooo-ink;
+    margin: 0.5rem 0 1rem;
+  }
+}
+
+.ooo-parent {
+  margin-top: 2rem;
+  font-size: 0.75rem;
+  color: rgba($ooo-ink, 0.6);
+}

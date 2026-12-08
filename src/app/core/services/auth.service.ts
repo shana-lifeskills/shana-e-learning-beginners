@@ -8,8 +8,8 @@ import { AgeGroup, AppUser, Coach, Role, Student, Trainer } from '../models/user
 
 const SESSION_KEY = 'session_user_id';
 
-/** The child-registration details collected by StudentSignupStepper —
- *  sent to the backend as-is and validated there (see auth.js). */
+/** The child-registration details collected by the post-payment Onboarding
+ *  form — sent to the backend as-is and validated there (see auth.js). */
 export interface StudentProfilePayload {
   middleName?: string;
   preferredName?: string;
@@ -38,6 +38,9 @@ export interface SignupPayload {
   profileImage?: string;
   role?: 'student' | 'admin' | 'instructor';
   ageGroup?: AgeGroup;
+  /** YYYY-MM-DD. Collected at signup because the tier derives from it; kept
+   *  on the user so the onboarding form doesn't have to ask again. */
+  dateOfBirth?: string;
   /** Only present for the student signup stepper. */
   studentProfile?: StudentProfilePayload;
 }
@@ -51,6 +54,8 @@ export interface BackendUser {
   profileImage?: string | null;
   role: 'student' | 'instructor' | 'admin';
   hasPaid?: boolean;
+  hasCompletedOnboarding?: boolean;
+  dateOfBirth?: string | null;
   emailVerified?: boolean;
   ageGroup?: AgeGroup;
   avatarId?: string | null;
@@ -105,6 +110,7 @@ export class AuthService {
       ...(payload.profileImage ? { profileImage: payload.profileImage } : {}),
       ...(payload.role ? { role: payload.role } : {}),
       ...(payload.ageGroup ? { ageGroup: payload.ageGroup } : {}),
+      ...(payload.dateOfBirth ? { dateOfBirth: payload.dateOfBirth } : {}),
       ...(payload.studentProfile ? { studentProfile: payload.studentProfile } : {}),
     };
 
@@ -275,10 +281,51 @@ export class AuthService {
             assignedModuleIds,
             ageGroup: backendUser.ageGroup ?? (existing as Student | undefined)?.ageGroup ?? ageGroupHint ?? 'beginner',
             hasPaid: backendUser.hasPaid ?? false,
+            // Defaulting to true when the backend didn't say: an older
+            // backend has no such field, and wrongly sending an existing
+            // student to onboarding is worse than not asking a new one.
+            hasCompletedOnboarding:
+              backendUser.hasCompletedOnboarding ?? (existing as Student | undefined)?.hasCompletedOnboarding ?? true,
+            dateOfBirth: backendUser.dateOfBirth ?? (existing as Student | undefined)?.dateOfBirth ?? null,
           };
           this.db.upsert(COLLECTIONS.users, student);
           return student;
         })
+      );
+  }
+
+  /**
+   * Finishes the child-registration profile for the student already signed
+   * in — the post-payment half of what signup used to do in one go.
+   *
+   * The name and tier go to /users/me and the profile to /me/onboarding;
+   * only the latter flips `hasCompletedOnboarding`, so a failed name update
+   * can't leave someone marked done with no profile. The merged user is
+   * pushed into the session so the dashboard stops redirecting here.
+   */
+  completeOnboarding(payload: {
+    firstName: string;
+    lastName: string;
+    ageGroup: AgeGroup;
+    profile: StudentProfilePayload;
+  }): Observable<AppUser> {
+    return this.http
+      .put(`${environment.apiUrl}/users/me`, {
+        firstName: payload.firstName.trim(),
+        lastName: payload.lastName.trim(),
+        ageGroup: payload.ageGroup,
+      }, { withCredentials: true })
+      .pipe(
+        // A name that didn't save is not worth throwing the whole profile
+        // away for — the profile carries the same names and is the record
+        // that matters. Press on and let the profile call decide the outcome.
+        catchError(() => of(null)),
+        switchMap(() =>
+          this.http.post<BackendUser>(`${this.apiUrl}/me/onboarding`, payload.profile, { withCredentials: true })
+        ),
+        switchMap((user) => this.mergeIdentity(user, payload.ageGroup)),
+        tap((merged) => this.startSession(merged)),
+        catchError((err) => throwError(() => new Error(this.friendlyError(err, 'signup'))))
       );
   }
 

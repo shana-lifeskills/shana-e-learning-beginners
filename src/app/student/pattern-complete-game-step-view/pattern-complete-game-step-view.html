@@ -1,0 +1,45 @@
+<div class="pcg">
+  <div class="pcg-head">
+    <h2 class="pcg-title">{{ step().title }}</h2>
+    <p class="pcg-intro">{{ step().intro }}</p>
+    <p class="pcg-progress">{{ solvedCount() }} / {{ total() }} patterns</p>
+  </div>
+
+  @if (round(); as r) {
+    <div class="pcg-strip">
+      @for (item of r.sequence; track $index) {
+        @if (item === null) {
+          <span class="pcg-cell pcg-cell--gap" [class.pcg-cell--filled]="filled()">
+            {{ filled() ?? '?' }}
+          </span>
+        } @else {
+          <span class="pcg-cell" aria-hidden="true">{{ item }}</span>
+        }
+      }
+    </div>
+
+    <p class="pcg-prompt">Which one comes next in the gap?</p>
+
+    <div class="pcg-options">
+      @for (option of r.options; track option) {
+        <button
+          type="button"
+          class="pcg-option"
+          [class.pcg-option--wrong]="wrongChoice() === option"
+          [disabled]="!!filled()"
+          (click)="choose(option)"
+        >
+          {{ option }}
+        </button>
+      }
+    </div>
+  } @else {
+    <div class="pcg-done">
+      <span class="pcg-done-icon" aria-hidden="true">🎉</span>
+      <p>Every pattern finished!</p>
+      <button type="button" class="pcg-continue" (click)="finish()">{{ step().completeLabel }}</button>
+    </div>
+  }
+
+  <p class="pcg-parent">{{ step().parentNote }}</p>
+</div>

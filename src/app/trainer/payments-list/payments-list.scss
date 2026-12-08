@@ -33,6 +33,28 @@ h1 {
 
 .loading-copy { font-weight: 600; color: rgba(43, 45, 66, 0.6); }
 
+.export-btn {
+  border: 2px solid rgba(v.$color-navy-text, 0.12);
+  background: white;
+  color: v.$color-navy-text;
+  font-weight: 800;
+  font-size: 0.85rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: v.$border-radius-pill;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover:not(:disabled) {
+    border-color: color-mix(in srgb, v.$color-leaf 55%, white);
+    background: color-mix(in srgb, v.$color-leaf 10%, white);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
 .empty-state {
   @include m.bouncy-card;
   background: v.$color-white;
@@ -176,7 +198,15 @@ h1 {
   tbody tr:hover { background: v.$color-cream-bg; }
 
   td strong { display: block; color: v.$color-navy-text; }
-  td small { color: rgba(43, 45, 66, 0.55); font-weight: 600; }
+  td small { display: block; color: rgba(43, 45, 66, 0.55); font-weight: 600; }
+
+  /* A note can be a paragraph; it's clipped here and shown in full on hover. */
+  td small.note {
+    max-width: 14rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .muted { color: rgba(43, 45, 66, 0.45); font-style: italic; }
 }
 
@@ -211,4 +241,13 @@ h1 {
     background: color-mix(in srgb, v.$color-bubble-pink 25%, white);
     color: color-mix(in srgb, v.$color-bubble-pink 55%, v.$color-navy-text);
   }
+}
+
+/* Row numbers — deliberately quiet, they orient rather than compete. */
+.row-num-cell {
+  width: 2.5rem;
+  text-align: right;
+  white-space: nowrap;
+  color: rgba(v.$color-navy-text, 0.45);
+  font-variant-numeric: tabular-nums;
 }

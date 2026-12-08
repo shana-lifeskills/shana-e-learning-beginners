@@ -19,7 +19,21 @@
         @if (exercise.type === 'multiple-choice') {
           <app-exercise-view [exercise]="exercise" (answered)="onAnswered($event)" />
         } @else if (exercise.type === 'matching-game') {
-          <app-matching-game-step-view [step]="exercise" (continued)="onMatchingContinued()" />
+          <app-matching-game-step-view [step]="exercise" (continued)="onStepContinued()" />
+        } @else if (exercise.type === 'sorting-game') {
+          <app-sorting-game-step-view [step]="exercise" (continued)="onStepContinued()" />
+        } @else if (exercise.type === 'solution-match-game') {
+          <app-solution-match-game-step-view [step]="exercise" (continued)="onStepContinued()" />
+        } @else if (exercise.type === 'place-sort-game') {
+          <app-place-sort-game-step-view [step]="exercise" (continued)="onStepContinued()" />
+        } @else if (exercise.type === 'sequence-order-game') {
+          <app-sequence-order-game-step-view [step]="exercise" (continued)="onStepContinued()" />
+        } @else if (exercise.type === 'word-builder-game') {
+          <app-word-builder-game-step-view [step]="exercise" (continued)="onStepContinued()" />
+        } @else if (exercise.type === 'odd-one-out-game') {
+          <app-odd-one-out-game-step-view [step]="exercise" (continued)="onStepContinued()" />
+        } @else if (exercise.type === 'pattern-complete-game') {
+          <app-pattern-complete-game-step-view [step]="exercise" (continued)="onStepContinued()" />
         }
       }
     }

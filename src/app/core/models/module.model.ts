@@ -135,6 +135,9 @@ export type ExerciseType =
   | 'solution-match-game'
   | 'solve-it-differently-challenge'
   | 'sequence-order-game'
+  | 'word-builder-game'
+  | 'odd-one-out-game'
+  | 'pattern-complete-game'
   | 'creative-project-challenge'
   | 'spot-the-difference-warmup'
   | 'weekly-attention-challenge'
@@ -7767,6 +7770,9 @@ export type Exercise =
   | SolutionMatchGameStep
   | SolveItDifferentlyChallengeStep
   | SequenceOrderGameStep
+  | WordBuilderGameStep
+  | OddOneOutGameStep
+  | PatternCompleteGameStep
   | CreativeProjectChallengeStep
   | SpotTheDifferenceWarmupStep
   | WeeklyAttentionChallengeStep
@@ -10437,6 +10443,96 @@ export interface SolveItDifferentlyChallengeStep extends BaseExercise {
   parentNote?: string;
 }
 
+/** One word to spell inside a WordBuilderGameStep. */
+export interface WordBuilderRound {
+  id: string;
+  /** The answer, uppercase or lowercase — comparison ignores case. */
+  word: string;
+  /** Optional picture cue; omit for a pure unscramble round. */
+  icon?: string;
+  /** Optional clue shown under the slots, e.g. "You wear these on your feet". */
+  hint?: string;
+  /** Extra letters mixed into the tray to make it harder. Omit for a plain
+   *  anagram, where the tray holds exactly the word's own letters. */
+  distractors?: string[];
+}
+
+/**
+ * "Build the word" — a row of empty slots, one per letter, above a tray of
+ * shuffled letter tiles. Tapping a tile fills the next slot; tapping a filled
+ * slot sends that letter back. A full, correct word locks and moves on; a
+ * full, wrong one shakes and clears. Every round must be solved before the
+ * Continue button unlocks.
+ *
+ * Doubles as both a picture-cued spelling game (`icon` set, `distractors`
+ * mixed in) and a plain anagram (neither set), which are the same mechanic
+ * and so deliberately share one component rather than two near-identical ones.
+ */
+export interface WordBuilderGameStep extends BaseExercise {
+  type: 'word-builder-game';
+  title: string;
+  intro: string;
+  rounds: WordBuilderRound[];
+  parentNote: string;
+  completeLabel: string;
+}
+
+/** One choice inside an OddOneOutRound. */
+export interface OddOneOutOption {
+  id: string;
+  icon: string;
+  label: string;
+}
+
+/** One "which doesn't belong?" question inside an OddOneOutGameStep. */
+export interface OddOneOutRound {
+  id: string;
+  question: string;
+  options: OddOneOutOption[];
+  /** The `OddOneOutOption.id` that doesn't belong. */
+  oddOptionId: string;
+  /** Shown after a correct pick — the reasoning is the point of the game. */
+  because: string;
+}
+
+/**
+ * "Odd one out" — a question above a grid of illustrated choices. A wrong
+ * pick shakes and stays open; a right one reveals why it didn't belong before
+ * moving on. Every round must be answered correctly to continue.
+ */
+export interface OddOneOutGameStep extends BaseExercise {
+  type: 'odd-one-out-game';
+  title: string;
+  intro: string;
+  rounds: OddOneOutRound[];
+  parentNote: string;
+  completeLabel: string;
+}
+
+/** One pattern to finish inside a PatternCompleteGameStep. */
+export interface PatternCompleteRound {
+  id: string;
+  /** The run of items, using `null` for the gap the learner fills. */
+  sequence: (string | null)[];
+  /** The item belonging in the gap — must be one of `options`. */
+  answer: string;
+  options: string[];
+}
+
+/**
+ * "Finish the pattern" — a run of emoji with one empty slot, and a row of
+ * choices beneath it. A wrong choice shakes; the right one drops into the gap
+ * and the next pattern loads. Every pattern must be completed to continue.
+ */
+export interface PatternCompleteGameStep extends BaseExercise {
+  type: 'pattern-complete-game';
+  title: string;
+  intro: string;
+  rounds: PatternCompleteRound[];
+  parentNote: string;
+  completeLabel: string;
+}
+
 /** One problem/solution pair to wire together in a SolutionMatchGameStep. */
 export interface SolutionMatchPair {
   id: string;
@@ -10892,4 +10988,7 @@ export interface ModuleWithProgress extends Module {
   /** Why `locked` is true, so the UI can tell "pay to unlock" apart from
    *  "finish the previous Level first" — null when not locked. */
   lockReason: 'payment' | 'level' | null;
+  /** Payment-locked AND Level-locked: buying it reserves the module, but it
+   *  only opens once the previous Level is finished. */
+  alsoLevelLocked?: boolean;
 }

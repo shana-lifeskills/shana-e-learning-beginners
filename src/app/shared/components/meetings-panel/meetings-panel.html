@@ -10,12 +10,22 @@
       <div class="fields">
         <label>
           Student
-          <select [ngModel]="selectedStudentId()" (ngModelChange)="selectedStudentId.set($event)" name="student">
-            <option value="" disabled selected>Choose a student…</option>
-            @for (student of students(); track student.id) {
-              <option [value]="student.id">{{ student.firstName }} {{ student.lastName }}</option>
-            }
-          </select>
+          <ng-select
+            [items]="students()"
+            bindValue="id"
+            [ngModel]="selectedStudentId()"
+            (ngModelChange)="selectedStudentId.set($event)"
+            name="student"
+            placeholder="Choose a student…"
+            [clearable]="false"
+            notFoundText="No student by that name"
+          >
+            <!-- Typeahead on, unlike the filter dropdowns: a trainer picking
+                 from a whole school wants to type a name, not scroll. -->
+            <ng-template ng-label-tmp ng-option-tmp let-item="item">
+              {{ item.firstName }} {{ item.lastName }}
+            </ng-template>
+          </ng-select>
         </label>
         <label>
           Title

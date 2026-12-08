@@ -4,6 +4,12 @@
       <a routerLink="/admin" class="back-link">← Dashboard</a>
       <h1>Students</h1>
     </div>
+
+    @if (!loading() && students().length > 0) {
+      <button type="button" class="export-btn" (click)="exportCsv()" [disabled]="filteredStudents().length === 0">
+        ⬇ Export CSV
+      </button>
+    }
   </div>
 
   @if (loading()) {
@@ -18,17 +24,29 @@
         (input)="updateSearch($any($event.target).value)"
       />
 
-      <select class="filter-select" [value]="paymentFilter()" (change)="setPaymentFilter($any($event.target).value)">
-        <option value="all">All payment statuses</option>
-        <option value="paid">✓ Has paid before</option>
-        <option value="unpaid">⏳ No payment yet</option>
-      </select>
+      <ng-select
+        class="filter-select"
+        [items]="paymentFilterOptions"
+        bindValue="value"
+        bindLabel="label"
+        [ngModel]="paymentFilter()"
+        (ngModelChange)="setPaymentFilter($event)"
+        [clearable]="false"
+        [searchable]="false"
+        placeholder="All subscription states"
+      />
 
-      <select class="filter-select" [value]="typeFilter()" (change)="setTypeFilter($any($event.target).value)">
-        <option value="all">All types</option>
-        <option value="beginner">Beginner</option>
-        <option value="advanced">Advanced</option>
-      </select>
+      <ng-select
+        class="filter-select"
+        [items]="typeFilterOptions"
+        bindValue="value"
+        bindLabel="label"
+        [ngModel]="typeFilter()"
+        (ngModelChange)="setTypeFilter($event)"
+        [clearable]="false"
+        [searchable]="false"
+        placeholder="All types"
+      />
     </div>
 
     @if (students().length === 0) {
@@ -46,19 +64,32 @@
         <table class="students-table">
           <thead>
             <tr>
+              <th class="row-num-cell">#</th>
               <th>Student</th>
               <th>Type</th>
-              <th>Payment</th>
+              <th>Subscription</th>
               <th>Joined</th>
+              <th class="action-cell">Access</th>
             </tr>
           </thead>
           <tbody>
-            @for (student of filteredStudents(); track student.id) {
-              <tr>
+            @for (student of pagedStudents(); track student.id; let i = $index) {
+              <tr
+                class="student-row"
+                tabindex="0"
+                role="link"
+                [attr.aria-label]="'Open ' + student.firstName + ' ' + student.lastName"
+                (click)="openStudent(student.id)"
+                (keydown.enter)="openStudent(student.id)"
+                (keydown.space)="openStudent(student.id); $event.preventDefault()"
+              >
+                <td class="row-num-cell">{{ rowNumber(i) }}</td>
                 <td class="student-cell">
                   <span class="avatar">{{ avatarEmoji[student.avatarId] ?? '🙂' }}</span>
                   <div>
-                    <strong>{{ student.firstName }} {{ student.lastName }}</strong>
+                    <a class="student-link" [routerLink]="['/admin/students', student.id]">
+                      {{ student.firstName }} {{ student.lastName }}
+                    </a>
                     <small>{{ student.email }}</small>
                   </div>
                 </td>
@@ -67,17 +98,50 @@
                     {{ student.ageGroup === 'advanced' ? 'Advanced' : 'Beginner' }}
                   </span>
                 </td>
-                <td>
-                  <span class="payment-badge" [class.paid]="student.hasPaid">
-                    {{ student.hasPaid ? '✓ Has paid before' : '⏳ No payment yet' }}
-                  </span>
+                <td class="sub-cell">
+                  @if (student.subscription; as sub) {
+                    <span class="sub-badge" [class]="sub.state">{{ sub.name }}</span>
+                    <small>
+                      @if (sub.state === 'expired') {
+                        ended {{ joinedLabel({ createdAt: sub.expiresAt }) }}
+                      } @else {
+                        until {{ joinedLabel({ createdAt: sub.expiresAt }) }}
+                      }
+                    </small>
+                  } @else {
+                    <span class="sub-badge none">No subscription</span>
+                    @if (student.hasPaid) {
+                      <small>has paid before</small>
+                    }
+                  }
                 </td>
                 <td class="joined-cell">{{ joinedLabel(student) }}</td>
+                <td class="action-cell">
+                  <button type="button" class="unlock-btn" (click)="openUnlock(student); $event.stopPropagation()">
+                    🔓 Record payment
+                  </button>
+                </td>
               </tr>
             }
           </tbody>
         </table>
       </div>
+
+      <app-table-pagination
+        [page]="page()"
+        [totalItems]="filteredStudents().length"
+        [pageSize]="pageSize"
+        itemLabel="students"
+        (pageChange)="setPage($event)"
+      />
     }
+  }
+
+  @if (unlockingStudent(); as student) {
+    <app-manual-unlock-modal
+      [student]="student"
+      (closed)="closeUnlock()"
+      (recorded)="onUnlockRecorded()"
+    />
   }
 </div>

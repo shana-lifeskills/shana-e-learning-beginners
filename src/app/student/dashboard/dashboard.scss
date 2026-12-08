@@ -265,3 +265,13 @@ h2 {
     margin-bottom: 1.5rem;
   }
 }
+
+/* Shown under a "Pay to unlock" button when the module is ALSO Level-locked,
+   so paying doesn't feel like a cheat when the card still won't open. */
+.lock-note {
+  display: block;
+  margin-top: 0.4rem;
+  text-align: center;
+  font-size: 0.72rem;
+  color: rgba(43, 45, 66, 0.5);
+}

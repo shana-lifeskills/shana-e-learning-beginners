@@ -1,0 +1,145 @@
+@use '../../../assets/styles/variables' as v;
+
+/* ---- Pattern complete (pcg) ---- */
+$pcg-ink: #2b2f3a;
+$pcg-accent: #f2921e;
+$pcg-correct: #38b000;
+$pcg-wrong: #e0526b;
+
+.pcg {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem clamp(0.75rem, 3vw, 1.5rem) 2.5rem;
+  text-align: center;
+}
+
+.pcg-title {
+  font-weight: 800;
+  color: $pcg-ink;
+  margin-bottom: 0.25rem;
+}
+
+.pcg-intro {
+  font-size: 0.9rem;
+  color: rgba($pcg-ink, 0.75);
+  margin-bottom: 0.4rem;
+}
+
+.pcg-progress {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: $pcg-accent;
+  margin-bottom: 1.25rem;
+}
+
+.pcg-strip {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.pcg-cell {
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 0.8rem;
+  background: #eef1f6;
+  font-size: 1.8rem;
+  line-height: 1;
+
+  &--gap {
+    border: 2px dashed rgba($pcg-ink, 0.3);
+    background: v.$color-white;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: rgba($pcg-ink, 0.4);
+  }
+
+  &--filled {
+    border-style: solid;
+    border-color: $pcg-correct;
+    background: rgba($pcg-correct, 0.12);
+    font-size: 1.8rem;
+    color: inherit;
+  }
+}
+
+.pcg-prompt {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: $pcg-ink;
+  margin-bottom: 0.75rem;
+}
+
+.pcg-options {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.pcg-option {
+  width: 3.4rem;
+  height: 3.4rem;
+  border: 2px solid rgba($pcg-ink, 0.12);
+  border-radius: 0.8rem;
+  background: v.$color-white;
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: $pcg-accent;
+  }
+
+  &:disabled { opacity: 0.5; cursor: default; }
+
+  &--wrong {
+    border-color: $pcg-wrong;
+    animation: pcg-shake 0.4s;
+  }
+}
+
+@keyframes pcg-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* Border colour still carries the signal without the motion. */
+@media (prefers-reduced-motion: reduce) {
+  .pcg-option--wrong { animation: none; }
+}
+
+.pcg-done {
+  padding: 1.5rem 0;
+
+  .pcg-done-icon { font-size: 2.5rem; }
+
+  p {
+    font-weight: 700;
+    color: $pcg-ink;
+    margin: 0.5rem 0 1rem;
+  }
+}
+
+.pcg-continue {
+  border: none;
+  border-radius: v.$border-radius-pill;
+  background: $pcg-ink;
+  color: v.$color-white;
+  font-weight: 700;
+  padding: 0.7rem 1.6rem;
+  cursor: pointer;
+}
+
+.pcg-parent {
+  margin-top: 2rem;
+  font-size: 0.75rem;
+  color: rgba($pcg-ink, 0.6);
+}

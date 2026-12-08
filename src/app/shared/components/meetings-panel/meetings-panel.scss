@@ -154,3 +154,16 @@
   font-size: 0.9rem;
   cursor: pointer;
 }
+
+/* ng-select replaced the native student picker here; match the inputs it
+   sits beside, which use a lighter border and squarer corners than the
+   admin filter pills. ::ng-deep is needed because the control's internals
+   are the library's own elements, outside this component's encapsulation. */
+::ng-deep .meetings-page .ng-select .ng-select-container {
+  border: 1px solid rgba(31, 45, 61, 0.15);
+  border-radius: v.$border-radius-sm;
+  min-height: 2.5rem;
+  padding-left: 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 400;
+}
