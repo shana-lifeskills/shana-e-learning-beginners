@@ -8,6 +8,8 @@
 
 # Node
 /node_modules
+# leftover backup from a dependency update - 274MB, never commit it
+/node_modules.pre-update
 npm-debug.log
 yarn-error.log
 
