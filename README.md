@@ -91,23 +91,39 @@ The included `netlify.toml` is already configured:
   publish = "dist/shana-e-learning-beginners/browser"
 
 [[redirects]]
+  from = "/api/*"
+  to = "https://shana-beginners-backend.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
 ```
 
-The redirect rule is required because this is a client-side-routed SPA —
-without it, refreshing on any route other than `/` would 404 on Netlify.
+Two rules, and the order matters — Netlify stops at the first match.
+
+The `/api/*` proxy is not an optimisation. The backend sets its
+refresh-token cookie with `sameSite: 'strict'`, so a frontend served from a
+different origin would never have that cookie sent back and every session
+would end at the first token refresh. Proxying the API through this origin
+keeps the browser seeing one origin, which also means `environment.apiUrl`
+stays `/api` and the backend needs no CORS entry for this site.
+
+The catch-all is required because this is a client-side-routed SPA —
+without it, refreshing on any route other than `/` would 404.
 
 Steps:
 1. Push this project to a Git repo (GitHub/GitLab/Bitbucket).
 2. In Netlify, "Add new site" → "Import an existing project" → pick the repo.
 3. Netlify will detect `netlify.toml` and use its build command/publish
-   directory automatically. Netlify's build image ships a modern Node
-   version by default; if it doesn't, set `NODE_VERSION = "22"` (or later)
-   as an environment variable in Site settings.
-4. Deploy. No other configuration or environment variables are needed —
-   there's no backend to connect to in this phase.
+   directory automatically. `.nvmrc` pins Node 22, which Angular 22 needs.
+4. Deploy. No environment variables are required: the API base URL is a
+   relative path resolved by the proxy rule above.
+
+If the backend ever moves off `shana-beginners-backend.onrender.com`,
+the proxy destination here is the one place to change.
 
 ## Architecture
 

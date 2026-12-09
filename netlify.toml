@@ -2,6 +2,24 @@
   command = "npm run build"
   publish = "dist/shana-e-learning-beginners/browser"
 
+# Proxy the API through this origin rather than calling the backend
+# directly. The backend's refresh-token cookie is sameSite:'strict', so a
+# cross-origin frontend would never have it sent back and every session
+# would end at the first token refresh. Proxying keeps the browser seeing a
+# single origin, which also means environment.apiUrl stays '/api' and the
+# backend needs no CORS entry for this site.
+#
+# Netlify matches redirects top to bottom and stops at the first hit, so
+# this MUST stay above the SPA catch-all below -- otherwise every API call
+# is answered with index.html and the app fails while looking healthy.
+[[redirects]]
+  from = "/api/*"
+  to = "https://shana-beginners-backend.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+# Client-side routing: serve the app shell for everything else, so a deep
+# link or a refresh on /student/dashboard doesn't 404.
 [[redirects]]
   from = "/*"
   to = "/index.html"
