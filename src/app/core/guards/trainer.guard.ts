@@ -15,6 +15,9 @@ export const trainerGuard: CanActivateFn = () => {
     map(() => {
       const user = auth.currentUser();
       if (!user) return router.createUrlTree(['/login']);
+      // Still on a temporary password: everything behind this guard would
+      // 403 anyway, so send them to the one screen that can clear it.
+      if (user.mustChangePassword) return router.createUrlTree(['/change-password']);
       if (user.role !== 'trainer') return router.createUrlTree([ROLE_HOME_PATH[user.role]]);
       return true;
     })

@@ -92,7 +92,11 @@ export class Login {
           return;
         }
 
-        this.router.navigate([ROLE_HOME_PATH[user.role]]);
+        // A staff account on its temporary password can't use its role home
+        // yet — the API refuses every route there until it's replaced.
+        this.router.navigate(
+          user.mustChangePassword ? ['/change-password'] : [ROLE_HOME_PATH[user.role]]
+        );
       },
       error: (err: Error) => {
         this.submitting.set(false);

@@ -64,6 +64,8 @@ export interface BackendUser {
   streakCount?: number;
   lastActiveDate?: string | null;
   createdAt?: string;
+  isActive?: boolean;
+  mustChangePassword?: boolean;
 }
 
 interface AuthResponse {
@@ -135,6 +137,31 @@ export class AuthService {
       tap((merged) => this.startSession(merged)),
       catchError((err) => throwError(() => new Error(this.friendlyError(err, 'login'))))
     );
+  }
+
+  /**
+   * Replaces the signed-in user's own password — the only way a password is
+   * ever changed, for staff on a temporary one and for anybody else.
+   *
+   * The backend returns a fresh token because the old one still carries
+   * mustChangePassword and would keep being refused by the gate, so the
+   * session is restarted from the response rather than left stale.
+   */
+  changePassword(currentPassword: string, newPassword: string): Observable<AppUser> {
+    return this.http
+      .post<AuthResponse>(
+        `${this.apiUrl}/change-password`,
+        { currentPassword, newPassword },
+        { withCredentials: true }
+      )
+      .pipe(
+        switchMap(({ accessToken, user }) => {
+          this.accessToken.set(accessToken);
+          return this.mergeIdentity(user);
+        }),
+        tap((merged) => this.startSession(merged)),
+        catchError((err) => throwError(() => new Error(this.friendlyError(err, 'change-password'))))
+      );
   }
 
   logout(): void {
@@ -249,6 +276,10 @@ export class AuthService {
       streakCount: backendUser.streakCount ?? existing?.streakCount ?? 0,
       lastActiveDate: backendUser.lastActiveDate ?? existing?.lastActiveDate ?? '',
       emailVerified: backendUser.emailVerified ?? false,
+      // Default to a safe reading when the backend omits them: an account is
+      // usable, and nothing is mid-handover.
+      isActive: backendUser.isActive ?? true,
+      mustChangePassword: backendUser.mustChangePassword ?? false,
     };
 
     if (role === 'trainer') {
@@ -352,10 +383,13 @@ export class AuthService {
     return avatars[Math.floor(Math.random() * avatars.length)];
   }
 
-  private friendlyError(err: unknown, context: 'login' | 'signup'): string {
+  private friendlyError(err: unknown, context: 'login' | 'signup' | 'change-password'): string {
     const httpErr = err as HttpErrorResponse;
     const backendMessage = httpErr?.error?.message as string | undefined;
     if (backendMessage) return backendMessage;
+    if (context === 'change-password') {
+      return "We couldn't change your password. Please try again in a moment.";
+    }
     return context === 'login'
       ? "We couldn't sign you in. Double-check your email and password, then try again."
       : "We couldn't create your account. Please try again in a moment.";

@@ -47,6 +47,7 @@ const TRAINER_NAV: NavItem[] = [
   { label: 'Payments', icon: '🧾', link: '/admin/payments' },
   { label: 'All Modules', icon: '📘', link: '/admin/modules' },
   { label: 'Upload Module', icon: '⬆️', link: '/admin/modules/new' },
+  { label: 'Staff', icon: '🧑‍💼', link: '/admin/staff' },
   { label: 'Settings', icon: '⚙️', link: '/admin/settings' },
 ];
 

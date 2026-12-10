@@ -17,6 +17,9 @@ export const studentGuard: CanActivateFn = (_route, state) => {
     map(() => {
       const user = auth.currentUser();
       if (!user) return router.createUrlTree(['/login']);
+      // Still on a temporary password: everything behind this guard would
+      // 403 anyway, so send them to the one screen that can clear it.
+      if (user.mustChangePassword) return router.createUrlTree(['/change-password']);
       if (user.role !== 'student') return router.createUrlTree([ROLE_HOME_PATH[user.role]]);
 
       // A student who has paid but never filled in the child-registration

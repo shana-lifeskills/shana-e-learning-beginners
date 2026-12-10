@@ -2,12 +2,21 @@ import { Routes } from '@angular/router';
 import { studentGuard } from './core/guards/student.guard';
 import { trainerGuard } from './core/guards/trainer.guard';
 import { coachGuard } from './core/guards/coach.guard';
+import { authenticatedGuard } from './core/guards/authenticated.guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'signup' },
   { path: 'login', loadComponent: () => import('./auth/login/login').then((m) => m.Login) },
   { path: 'signup', loadComponent: () => import('./auth/signup/signup').then((m) => m.Signup) },
   { path: 'verify-email', loadComponent: () => import('./auth/verify-email/verify-email').then((m) => m.VerifyEmail) },
+  // Outside the role sections on purpose: an account still holding a
+  // temporary password is refused everywhere else by the API, so this has to
+  // be reachable without passing a role guard.
+  {
+    path: 'change-password',
+    canActivate: [authenticatedGuard],
+    loadComponent: () => import('./auth/change-password/change-password').then((m) => m.ChangePassword),
+  },
   {
     path: 'student',
     canActivate: [studentGuard],
@@ -52,6 +61,7 @@ export const routes: Routes = [
       { path: 'payments', loadComponent: () => import('./trainer/payments-list/payments-list').then((m) => m.PaymentsList) },
       { path: 'analytics', loadComponent: () => import('./trainer/analytics/analytics').then((m) => m.Analytics) },
       { path: 'settings', loadComponent: () => import('./trainer/settings/settings').then((m) => m.AdminSettings) },
+      { path: 'staff', loadComponent: () => import('./trainer/staff/staff').then((m) => m.StaffAdmin) },
       { path: 'modules', loadComponent: () => import('./trainer/module-list/module-list').then((m) => m.ModuleList) },
       { path: 'modules/new', loadComponent: () => import('./trainer/module-editor/module-editor').then((m) => m.ModuleEditor) },
       { path: 'chat', loadComponent: () => import('./shared/components/chat-panel/chat-panel').then((m) => m.ChatPanel) },

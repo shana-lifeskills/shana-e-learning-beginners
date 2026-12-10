@@ -26,6 +26,17 @@ export interface BaseUser {
   lastActiveDate: string;
   /** Whether this account has confirmed ownership of its email address via the verification link. */
   emailVerified: boolean;
+  /** False once an admin has deactivated the account. Staff are deactivated
+   *  rather than deleted so past payments and assignments keep naming who
+   *  recorded them. A deactivated account is refused at login.
+   *
+   *  Optional because locally seeded demo users predate the backend field;
+   *  absent reads as "usable", which is what those fixtures mean. */
+  isActive?: boolean;
+  /** True while a staff account is still on the temporary password the admin
+   *  who created it has seen. Everything is gated behind replacing it.
+   *  Absent means nothing is mid-handover — see isActive. */
+  mustChangePassword?: boolean;
 }
 
 export interface Student extends BaseUser {
