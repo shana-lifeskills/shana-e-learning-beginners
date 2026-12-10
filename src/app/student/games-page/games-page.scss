@@ -117,3 +117,37 @@
   }
 
 }
+
+/* Locked games sit below the playable ones rather than mixed in: a child
+   scanning the grid should hit everything they can play first, not have to
+   pick past padlocks to find it. */
+.locked-section {
+  margin-top: 2rem;
+
+  h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.15rem;
+    color: #2b3a57;
+  }
+}
+
+.locked-lede {
+  margin: 0 0 1rem;
+  color: #6b7a94;
+}
+
+.game-card.locked {
+  opacity: 0.85;
+
+  .game-icon.muted {
+    background: #e7ecf4;
+    color: #8a97ad;
+  }
+
+  .btn-outline {
+    border: 2px solid #c7d3e4;
+    background: #fff;
+    color: #41506b;
+    font-weight: 600;
+  }
+}

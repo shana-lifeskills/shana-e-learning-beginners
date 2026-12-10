@@ -17,7 +17,7 @@
     </div>
   } @else {
     <div class="game-grid">
-      @for (game of games(); track game.id) {
+      @for (game of openGames(); track game.id) {
         <div class="game-card" [style.--accent]="game.themeColor">
           <div class="game-icon" [style.background]="game.themeColor">{{ game.icon }}</div>
           <h3>{{ game.title }}</h3>
@@ -29,5 +29,28 @@
         </div>
       }
     </div>
+
+    @if (lockedGames().length) {
+      <section class="locked-section">
+        <h2>More games</h2>
+        <p class="locked-lede">
+          {{ lockedGames().length }} more to unlock. Ask a grown-up — these open with a plan.
+        </p>
+
+        <div class="game-grid">
+          @for (game of lockedGames(); track game.id) {
+            <div class="game-card locked" [style.--accent]="game.themeColor">
+              <div class="game-icon muted">🔒</div>
+              <h3>{{ game.title }}</h3>
+              <p>{{ game.description }}</p>
+
+              <button type="button" class="btn btn-outline w-100 btn-lg-tappable" (click)="goToUnlock()">
+                🔒 Unlock
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+    }
   }
 </div>

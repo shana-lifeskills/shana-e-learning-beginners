@@ -23,6 +23,10 @@ export class GamesPage implements OnInit {
   readonly loading = signal(true);
 
   readonly games = computed(() => this.allModules().filter((m) => m.category === 'game'));
+  /** Playable now — the free ones, plus everything once a subscription is
+   *  live. `locked` is decided by the API, not recomputed here. */
+  readonly openGames = computed(() => this.games().filter((g) => !g.locked));
+  readonly lockedGames = computed(() => this.games().filter((g) => g.locked));
 
   ngOnInit(): void {
     const student = this.student();
@@ -36,5 +40,11 @@ export class GamesPage implements OnInit {
 
   openGame(moduleId: string): void {
     this.router.navigate(['/student/games', moduleId]);
+  }
+
+  /** Locked cards send the child to the same place the dashboard does, so
+   *  "how do I get this?" has one answer in the app. */
+  goToUnlock(): void {
+    this.router.navigate(['/student']);
   }
 }

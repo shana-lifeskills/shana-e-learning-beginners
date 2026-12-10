@@ -100,7 +100,8 @@ export class StudentService {
 
   /** Every module matching the student's age group — not just ones a trainer
    *  manually assigned, now that every module is auto-visible and gated
-   *  purely by payment (or free, for games). */
+   *  purely by payment. The first few games in each tier are free; the rest
+   *  open with a subscription, same as any other module. */
   getModulesForStudent(studentId: string): Observable<ModuleWithProgress[]> {
     const student = this.db.getById<Student>(COLLECTIONS.users, studentId);
     if (!student) return of([]);
@@ -143,7 +144,11 @@ export class StudentService {
           const levelIndex = levelIndexOf(module.trackName);
           const levelLocked =
             module.category === 'life-skills' && levelIndex > 0 && !isLevelComplete(LEVEL_ORDER[levelIndex - 1]);
-          const paymentLocked = module.category !== 'game' && !unlocked.has(module.id);
+          // Games are no longer exempt. The API decides which are open —
+          // the free ones in this tier, plus every game once a subscription
+          // is live — so there is no second copy of that rule here to drift
+          // out of step with the server's own enforcement.
+          const paymentLocked = !unlocked.has(module.id);
 
           return {
             ...module,
