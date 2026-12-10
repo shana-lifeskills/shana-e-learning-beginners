@@ -1,4 +1,15 @@
-.staff { padding: 1.5rem; max-width: 64rem; }
+@use '../../../assets/styles/variables' as v;
+
+$ink: #0f2a3d;
+$muted: #64748b;
+$line: #e4eaf1;
+$teal: v.$color-sky;
+
+.staff {
+  padding: 1.75rem;
+  max-width: 76rem;
+  margin: 0 auto;
+}
 
 .head {
   display: flex;
@@ -6,154 +17,375 @@
   gap: 1rem;
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
 
-  h1 { margin: 0 0 0.25rem; font-size: 1.5rem; color: #11284b; }
+  h1 {
+    margin: 0 0 0.3rem;
+    font-size: 2.1rem;
+    color: $ink;
+  }
 }
 
-.lede { margin: 0; color: #51607a; }
-.muted { color: #6b7a94; }
-.small { font-size: 0.85rem; }
-.right { text-align: right; }
+.lede { margin: 0; color: $muted; }
+
+/* ---- summary tiles ---- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  @media (max-width: 860px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.stat {
+  padding: 1.1rem 1.25rem;
+  background: #fff;
+  border: 1px solid $line;
+  border-radius: 1rem;
+}
+
+.stat-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: $muted;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.stat-value {
+  font-size: 2rem;
+  line-height: 1;
+  color: $ink;
+}
+
+/* ---- shared surfaces ---- */
+.panel {
+  background: #fff;
+  border: 1px solid $line;
+  border-radius: 1rem;
+  overflow: hidden;
+}
 
 .banner {
   margin: 0 0 1rem;
-  padding: 0.7rem 0.85rem;
-  border-radius: 0.5rem;
-  font-size: 0.9rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.6rem;
+  font-size: 0.92rem;
 
   &.bad { background: #fdecea; color: #a32b1c; }
   &.ok { background: #e8f5ec; color: #1d6b3a; }
 }
 
+/* ---- the one-time password panel ---- */
 .credentials {
   margin-bottom: 1.25rem;
-  padding: 1.1rem;
+  padding: 1.2rem;
   border: 2px solid #f0c36d;
-  border-radius: 0.75rem;
+  border-radius: 1rem;
   background: #fffaf0;
 
-  h2 { margin: 0 0 0.6rem; font-size: 1.05rem; color: #7a5a12; }
+  h2 { margin: 0 0 0.7rem; font-size: 1.05rem; color: #7a5a12; }
 
-  .pw-row {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin: 0 0 0.6rem;
-  }
+  .pw-row { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.7rem; }
 
   code {
-    padding: 0.45rem 0.7rem;
-    border-radius: 0.4rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: 0.5rem;
     background: #fff;
     border: 1px solid #e3cf9d;
     font-size: 1.05rem;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
   }
 
-  .sent { margin: 0 0 0.8rem; color: #4a6141; font-size: 0.9rem; }
-  .not-sent { margin: 0 0 0.8rem; color: #8a5a1b; font-size: 0.9rem; }
+  .sent { margin: 0 0 0.9rem; color: #4a6141; font-size: 0.9rem; }
+  .not-sent { margin: 0 0 0.9rem; color: #8a5a1b; font-size: 0.9rem; }
 }
 
+/* ---- create form ---- */
 .form {
   margin-bottom: 1.5rem;
-  padding: 1.1rem;
-  border: 1px solid #d9e2ef;
-  border-radius: 0.75rem;
-  background: #fbfcfe;
+  padding: 1.5rem;
 
-  h2 { margin: 0 0 0.9rem; font-size: 1.05rem; color: #11284b; }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.9rem;
-  }
-
-  .wide { grid-column: 1 / -1; }
-
-  .actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.6rem;
-    margin-top: 1rem;
-  }
+  h2 { margin: 0 0 0.3rem; font-size: 1.45rem; color: $ink; }
 }
+
+.form-lede { margin: 0 0 1.25rem; color: $muted; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+
+  @media (max-width: 680px) { grid-template-columns: 1fr; }
+}
+
+.wide { grid-column: 1 / -1; }
 
 label {
   display: block;
 
-  span { display: block; margin-bottom: 0.3rem; font-weight: 600; font-size: 0.875rem; color: #2b3a57; }
-  small { display: block; margin-top: 0.3rem; color: #6b7a94; font-size: 0.78rem; }
-
-  input, select {
-    width: 100%;
-    padding: 0.55rem 0.65rem;
-    border: 1px solid #c7d3e4;
-    border-radius: 0.45rem;
+  span {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 700;
     font-size: 0.95rem;
+    color: $ink;
   }
 }
 
+input[type='text'], input[type='email'], input:not([type]), .search {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid $line;
+  border-radius: 0.65rem;
+  background: #f7fafc;
+  font: inherit;
+  font-size: 0.95rem;
+  color: $ink;
+
+  &::placeholder { color: #9aa7b8; }
+
+  &:focus {
+    outline: 2px solid rgba(47, 122, 140, 0.35);
+    outline-offset: 1px;
+    border-color: $teal;
+    background: #fff;
+  }
+}
+
+.roles {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    padding: 0;
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: $ink;
+  }
+}
+
+.role-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+
+  @media (max-width: 680px) { grid-template-columns: 1fr; }
+}
+
+.role-card {
+  display: block;
+  padding: 0.95rem 1.05rem;
+  text-align: left;
+  border: 2px solid $line;
+  border-radius: 0.8rem;
+  background: #fff;
+  cursor: pointer;
+
+  strong { display: block; margin-bottom: 0.2rem; font-size: 1.05rem; color: $ink; }
+  span { color: $muted; font-size: 0.9rem; line-height: 1.35; }
+
+  &.selected {
+    border-color: $teal;
+    background: #f2f8f9;
+  }
+
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.7rem;
+  margin-top: 1.25rem;
+}
+
+/* ---- toolbar ---- */
+.table-panel { padding: 0; }
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 1rem 1.1rem;
+  border-bottom: 1px solid $line;
+}
+
+.search { max-width: 22rem; border-radius: 999px; }
+
+.segmented {
+  display: inline-flex;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: #eef2f7;
+
+  button {
+    padding: 0.4rem 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: $muted;
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+
+    &.on { background: #fff; color: $ink; box-shadow: 0 1px 2px rgb(15 42 61 / 12%); }
+  }
+}
+
+/* ---- table ---- */
 .rows {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.92rem;
 
   th {
+    padding: 0.8rem 1.1rem;
     text-align: left;
-    padding: 0.5rem 0.6rem;
-    border-bottom: 2px solid #e3eaf4;
-    color: #51607a;
-    font-size: 0.8rem;
+    background: #f7fafc;
+    border-bottom: 1px solid $line;
+    color: $muted;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
 
-  td { padding: 0.65rem 0.6rem; border-bottom: 1px solid #eef2f8; vertical-align: middle; }
+  td {
+    padding: 0.85rem 1.1rem;
+    border-bottom: 1px solid #f0f4f8;
+    vertical-align: middle;
+    font-size: 0.95rem;
+  }
 
-  select { padding: 0.35rem 0.4rem; border: 1px solid #c7d3e4; border-radius: 0.35rem; }
-
-  tr.off td { opacity: 0.72; }
+  tr.off td { background: #fcfdfe; }
+  tr:last-child td { border-bottom: 0; }
 }
 
-.section { margin: 1.75rem 0 0.35rem; font-size: 1.05rem; color: #11284b; }
+.right { text-align: right; }
 
-.tag {
-  display: inline-block;
-  padding: 0.15rem 0.5rem;
+.member { display: flex; align-items: center; gap: 0.75rem; }
+
+.avatar {
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e6edf4;
+  color: #4a6075;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+
+  strong { color: $ink; }
+  .email { color: $muted; font-size: 0.88rem; }
+}
+
+.role-select {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid $line;
+  border-radius: 0.55rem;
+  background: #fff;
+  font: inherit;
+  font-size: 0.92rem;
+  color: $ink;
+
+  &:disabled { background: #f4f7fa; color: #8795a8; }
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   font-weight: 600;
 
-  &.active { background: #e8f5ec; color: #276c42; }
-  &.pending { background: #fff4e0; color: #8a5a1b; }
-  &.off { background: #eef1f6; color: #67748c; }
-  &.you { background: #e8eefb; color: #2f5bb0; margin-left: 0.35rem; }
+  i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: currentColor; }
+
+  &.active { background: #e3f6e9; color: #1d7a42; }
+  &.pending { background: #fff3df; color: #8a5a1b; }
+  &.off { background: #eef1f5; color: #6b7a8d; }
 }
 
-button {
-  border-radius: 0.45rem;
-  font-size: 0.875rem;
+.tag.you {
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #e8eefb;
+  color: #2f5bb0;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* ---- buttons ---- */
+.btn-primary {
+  padding: 0.7rem 1.15rem;
+  border: 0;
+  border-radius: 0.7rem;
+  background: $teal;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  // Hardcoded rather than darken(), which Dart Sass 3 removes.
+  &:hover:not(:disabled) { background: #29697a; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+.btn-ghost {
+  padding: 0.6rem 1rem;
+  border: 1px solid $line;
+  border-radius: 0.7rem;
+  background: #fff;
+  color: $ink;
+  font: inherit;
   font-weight: 600;
   cursor: pointer;
 
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
-.primary {
-  padding: 0.55rem 0.9rem;
+.link {
+  margin-left: 1.1rem;
+  padding: 0;
   border: 0;
-  background: #2f6fd0;
-  color: #fff;
+  background: none;
+  color: $teal;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+
+  &:first-child { margin-left: 0; }
+  &.danger { color: #c0392b; }
+  &:hover:not(:disabled) { text-decoration: underline; }
+  &:disabled { color: #a8b4c2; cursor: not-allowed; text-decoration: none; }
 }
 
-.ghost {
-  padding: 0.4rem 0.7rem;
-  border: 1px solid #c7d3e4;
-  background: #fff;
-  color: #2b3a57;
-  margin-left: 0.35rem;
+.empty {
+  padding: 2rem 1.1rem;
+  text-align: center;
+  color: $muted;
+}
 
-  &.danger { border-color: #e6b4ac; color: #a32b1c; }
+.footnote {
+  margin: 1rem 0 0;
+  color: $muted;
+  font-size: 0.88rem;
 }

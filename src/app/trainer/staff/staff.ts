@@ -12,6 +12,15 @@ import {
 
 const ROLE_LABELS: Record<StaffRole, string> = { admin: 'Admin', instructor: 'Trainer' };
 
+/** The role cards in the create form — copy lives here so the template
+ *  stays a layout, not a place where role meanings are re-described. */
+const ROLE_CHOICES: { role: StaffRole; label: string; blurb: string }[] = [
+  { role: 'instructor', label: 'Trainer', blurb: 'Reviews submissions and tracks progress.' },
+  { role: 'admin', label: 'Admin', blurb: 'Also manages plans, prices and staff.' },
+];
+
+type RoleFilter = 'all' | StaffRole;
+
 function emptyDraft(): CreateStaffPayload {
   return { firstName: '', lastName: '', email: '', role: 'instructor' };
 }
@@ -52,18 +61,42 @@ export class StaffAdmin {
   /** Which row has a request in flight, so only that row's buttons disable. */
   readonly busyId = signal<string | null>(null);
 
+  readonly search = signal('');
+  readonly roleFilter = signal<RoleFilter>('all');
+
+  readonly roleChoices = ROLE_CHOICES;
   readonly roles: StaffRole[] = ['instructor', 'admin'];
   readonly roleLabel = (role: StaffRole) => ROLE_LABELS[role];
 
   readonly myId = computed(() => this.auth.currentUser()?.id ?? null);
-  readonly active = computed(() => this.staff().filter((s) => s.isActive));
-  readonly deactivated = computed(() => this.staff().filter((s) => !s.isActive));
+
+  readonly totalStaff = computed(() => this.staff().length);
+  readonly adminCount = computed(() => this.staff().filter((s) => s.isActive && s.role === 'admin').length);
+  readonly trainerCount = computed(() => this.staff().filter((s) => s.isActive && s.role === 'instructor').length);
+  readonly inactiveCount = computed(() => this.staff().filter((s) => !s.isActive).length);
+
+  /** Active first, then by name — a deactivated account is reference material,
+   *  not something an admin is looking for when they open this page. */
+  readonly visibleStaff = computed(() => {
+    const term = this.search().trim().toLowerCase();
+    const role = this.roleFilter();
+    return this.staff()
+      .filter((s) => (role === 'all' ? true : s.role === role))
+      .filter((s) =>
+        term.length === 0
+          ? true
+          : `${s.firstName} ${s.lastName} ${s.email}`.toLowerCase().includes(term)
+      )
+      .sort((a, b) => {
+        if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
+        return `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`);
+      });
+  });
 
   /** Mirrors the backend guard so the button is disabled rather than the
    *  click returning an error the admin has to read. */
-  readonly activeAdminCount = computed(
-    () => this.staff().filter((s) => s.isActive && s.role === 'admin').length
-  );
+  readonly lastActiveAdmin = (member: StaffMember) =>
+    member.isActive && member.role === 'admin' && this.adminCount() <= 1;
 
   readonly canSubmit = computed(() => {
     const d = this.draft();
@@ -77,6 +110,10 @@ export class StaffAdmin {
 
   constructor() {
     this.load();
+  }
+
+  initials(member: StaffMember): string {
+    return `${member.firstName.charAt(0)}${member.lastName.charAt(0)}`.toUpperCase();
   }
 
   load(): void {
@@ -105,6 +142,10 @@ export class StaffAdmin {
 
   updateDraft(field: keyof CreateStaffPayload, value: string): void {
     this.draft.update((d) => ({ ...d, [field]: value }));
+  }
+
+  chooseRole(role: StaffRole): void {
+    this.draft.update((d) => ({ ...d, role }));
   }
 
   create(): void {

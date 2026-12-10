@@ -4,8 +4,27 @@
       <h1>Staff</h1>
       <p class="lede">Admins and trainers who can sign in to the portal.</p>
     </div>
-    <button type="button" class="primary" (click)="openForm()">Add staff member</button>
+    <button type="button" class="btn-primary" (click)="openForm()">+ Add staff member</button>
   </header>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-label">Total staff</span>
+      <strong class="stat-value">{{ totalStaff() }}</strong>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Admins</span>
+      <strong class="stat-value">{{ adminCount() }}</strong>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Trainers</span>
+      <strong class="stat-value">{{ trainerCount() }}</strong>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Inactive</span>
+      <strong class="stat-value">{{ inactiveCount() }}</strong>
+    </div>
+  </div>
 
   @if (error(); as message) {
     <p class="banner bad" role="alert">{{ message }}</p>
@@ -20,7 +39,7 @@
       <h2>Temporary password for {{ cred.user.firstName }} {{ cred.user.lastName }}</h2>
       <p class="pw-row">
         <code>{{ cred.tempPassword }}</code>
-        <button type="button" class="ghost" (click)="copyPassword()">
+        <button type="button" class="btn-ghost" (click)="copyPassword()">
           {{ copied() ? 'Copied' : 'Copy' }}
         </button>
       </p>
@@ -32,15 +51,15 @@
           yourself. You won't be able to see it again after closing this.
         </p>
       }
-      <button type="button" class="primary" (click)="dismissCredentials()">
-        I've passed this on
-      </button>
+      <button type="button" class="btn-primary" (click)="dismissCredentials()">I've passed this on</button>
     </div>
   }
 
   @if (showForm()) {
-    <form class="form" (ngSubmit)="create()">
+    <form class="panel form" (ngSubmit)="create()">
       <h2>New staff member</h2>
+      <p class="form-lede">They'll get an email with a temporary password.</p>
+
       <div class="grid">
         <label>
           <span>First name</span>
@@ -56,102 +75,128 @@
           <span>Email</span>
           <input type="email" name="email" [ngModel]="draft().email"
                  (ngModelChange)="updateDraft('email', $event)" [disabled]="saving()" required />
-          <small>Their sign-in, and where the temporary password is sent.</small>
-        </label>
-        <label class="wide">
-          <span>Role</span>
-          <select name="role" [ngModel]="draft().role"
-                  (ngModelChange)="updateDraft('role', $event)" [disabled]="saving()">
-            @for (role of roles; track role) {
-              <option [value]="role">{{ roleLabel(role) }}</option>
-            }
-          </select>
-          <small>
-            Trainers review submissions and track progress. Admins can also change plans,
-            prices and staff.
-          </small>
         </label>
       </div>
+
+      <fieldset class="roles">
+        <legend>Role</legend>
+        <div class="role-cards">
+          @for (choice of roleChoices; track choice.role) {
+            <button
+              type="button"
+              class="role-card"
+              [class.selected]="draft().role === choice.role"
+              [attr.aria-pressed]="draft().role === choice.role"
+              (click)="chooseRole(choice.role)"
+              [disabled]="saving()"
+            >
+              <strong>{{ choice.label }}</strong>
+              <span>{{ choice.blurb }}</span>
+            </button>
+          }
+        </div>
+      </fieldset>
+
       <div class="actions">
-        <button type="button" class="ghost" (click)="closeForm()" [disabled]="saving()">Cancel</button>
-        <button type="submit" class="primary" [disabled]="!canSubmit()">
+        <button type="button" class="btn-ghost" (click)="closeForm()" [disabled]="saving()">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="!canSubmit()">
           {{ saving() ? 'Creating…' : 'Create account' }}
         </button>
       </div>
     </form>
   }
 
-  @if (loading()) {
-    <p class="muted">Loading staff…</p>
-  } @else {
-    <table class="rows">
-      <thead>
-        <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th class="right">Actions</th></tr>
-      </thead>
-      <tbody>
-        @for (member of active(); track member.id) {
-          <tr>
-            <td>
-              {{ member.firstName }} {{ member.lastName }}
-              @if (member.id === myId()) { <span class="tag you">You</span> }
-            </td>
-            <td class="muted">{{ member.email }}</td>
-            <td>
-              <select
-                [value]="member.role"
-                (change)="setRole(member, $any($event.target).value)"
-                [disabled]="busyId() === member.id || member.id === myId()"
-              >
-                @for (role of roles; track role) {
-                  <option [value]="role">{{ roleLabel(role) }}</option>
-                }
-              </select>
-            </td>
-            <td>
-              @if (member.mustChangePassword) {
-                <span class="tag pending">Hasn't signed in yet</span>
-              } @else {
-                <span class="tag active">Active</span>
-              }
-            </td>
-            <td class="right">
-              <button type="button" class="ghost" (click)="resetPassword(member)"
-                      [disabled]="busyId() === member.id">Reset password</button>
-              <button type="button" class="ghost danger" (click)="setActive(member, false)"
-                      [disabled]="busyId() === member.id || member.id === myId()
-                        || (member.role === 'admin' && activeAdminCount() <= 1)">
-                Deactivate
-              </button>
-            </td>
-          </tr>
-        } @empty {
-          <tr><td colspan="5" class="muted">No active staff yet.</td></tr>
-        }
-      </tbody>
-    </table>
+  <div class="panel table-panel">
+    <div class="toolbar">
+      <input
+        class="search"
+        type="search"
+        placeholder="Search by name or email…"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+        name="staffSearch"
+      />
+      <div class="segmented" role="group" aria-label="Filter by role">
+        <button type="button" [class.on]="roleFilter() === 'all'" (click)="roleFilter.set('all')">All</button>
+        <button type="button" [class.on]="roleFilter() === 'admin'" (click)="roleFilter.set('admin')">Admin</button>
+        <button type="button" [class.on]="roleFilter() === 'instructor'" (click)="roleFilter.set('instructor')">Trainer</button>
+      </div>
+    </div>
 
-    @if (deactivated().length) {
-      <h2 class="section">Deactivated</h2>
-      <p class="muted small">
-        Kept so past payments, tasks and module assignments still show who recorded them.
-        They can't sign in.
-      </p>
+    @if (loading()) {
+      <p class="empty">Loading staff…</p>
+    } @else {
       <table class="rows">
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th class="right">Actions</th>
+          </tr>
+        </thead>
         <tbody>
-          @for (member of deactivated(); track member.id) {
-            <tr class="off">
-              <td>{{ member.firstName }} {{ member.lastName }}</td>
-              <td class="muted">{{ member.email }}</td>
-              <td>{{ roleLabel(member.role) }}</td>
-              <td><span class="tag off">Deactivated</span></td>
+          @for (member of visibleStaff(); track member.id) {
+            <tr [class.off]="!member.isActive">
+              <td>
+                <div class="member">
+                  <span class="avatar">{{ initials(member) }}</span>
+                  <span class="who">
+                    <strong>
+                      {{ member.firstName }} {{ member.lastName }}
+                      @if (member.id === myId()) { <span class="tag you">You</span> }
+                    </strong>
+                    <span class="email">{{ member.email }}</span>
+                  </span>
+                </div>
+              </td>
+              <td>
+                <select
+                  class="role-select"
+                  [value]="member.role"
+                  (change)="setRole(member, $any($event.target).value)"
+                  [disabled]="busyId() === member.id || member.id === myId() || !member.isActive"
+                >
+                  @for (role of roles; track role) {
+                    <option [value]="role">{{ roleLabel(role) }}</option>
+                  }
+                </select>
+              </td>
+              <td>
+                @if (!member.isActive) {
+                  <span class="pill off"><i></i>Inactive</span>
+                } @else if (member.mustChangePassword) {
+                  <span class="pill pending"><i></i>Not signed in</span>
+                } @else {
+                  <span class="pill active"><i></i>Active</span>
+                }
+              </td>
               <td class="right">
-                <button type="button" class="ghost" (click)="setActive(member, true)"
-                        [disabled]="busyId() === member.id">Reactivate</button>
+                @if (member.isActive) {
+                  <button type="button" class="link" (click)="resetPassword(member)"
+                          [disabled]="busyId() === member.id">Reset password</button>
+                  <button type="button" class="link danger" (click)="setActive(member, false)"
+                          [disabled]="busyId() === member.id || member.id === myId() || lastActiveAdmin(member)">
+                    Deactivate
+                  </button>
+                } @else {
+                  <button type="button" class="link" (click)="setActive(member, true)"
+                          [disabled]="busyId() === member.id">Reactivate</button>
+                }
               </td>
             </tr>
+          } @empty {
+            <tr><td colspan="4" class="empty">No staff match that search.</td></tr>
           }
         </tbody>
       </table>
     }
+  </div>
+
+  @if (inactiveCount() > 0) {
+    <p class="footnote">
+      Deactivated accounts are kept so past payments, tasks and module assignments still show
+      who recorded them. They can't sign in.
+    </p>
   }
 </section>
