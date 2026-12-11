@@ -1,0 +1,99 @@
+<div class="quiz">
+  @if (phase() === 'intro') {
+    <div class="intro">
+      <h2>{{ step().title }}</h2>
+      <p class="lede">{{ step().intro }}</p>
+      <ul class="rules">
+        <li>⏱️ {{ step().secondsPerQuestion }} seconds per question</li>
+        <li>⚡ Answer fast for more points</li>
+        <li>🎯 {{ total() }} questions</li>
+      </ul>
+
+      @if (best(); as b) {
+        <p class="best-banner">
+          🏆 Your best: <strong>{{ b.score }}</strong> points
+          <span class="muted">({{ b.correct }}/{{ b.total }} right)</span>
+        </p>
+      } @else {
+        <p class="best-banner none">No score yet — this run sets your best!</p>
+      }
+
+      <button type="button" class="primary" (click)="start()">Start quiz →</button>
+    </div>
+  }
+
+  @if (phase() === 'question' || phase() === 'feedback') {
+    <div class="play">
+      <div class="meta">
+        <span>Question {{ questionNumber() }} of {{ total() }}</span>
+        <span class="score">{{ score() }} pts</span>
+      </div>
+
+      <div class="timer" [class.urgent]="urgent()" [class.stopped]="phase() === 'feedback'">
+        <div class="bar" [style.width.%]="timePercent()"></div>
+      </div>
+      @if (phase() === 'question') {
+        <p class="seconds" [class.urgent]="urgent()">{{ secondsLeft() }}s</p>
+      }
+
+      <h3 class="question">{{ current().question }}</h3>
+
+      <div class="options">
+        @for (option of current().options; track option.id) {
+          <button
+            type="button"
+            class="option"
+            [class.chosen]="chosenOptionId() === option.id"
+            [class.right]="phase() === 'feedback' && option.id === current().correctOptionId"
+            [class.wrong]="phase() === 'feedback' && chosenOptionId() === option.id && !wasCorrect()"
+            [disabled]="phase() === 'feedback'"
+            (click)="answer(option.id)"
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+
+      @if (phase() === 'feedback') {
+        <div class="feedback">
+          @if (timedOut()) {
+            <p class="verdict out">⌛ Out of time!</p>
+          } @else if (wasCorrect()) {
+            <p class="verdict good">✅ Correct — +{{ lastPoints() }} points</p>
+          } @else {
+            <p class="verdict bad">❌ Not quite</p>
+          }
+          @if (current().because) {
+            <p class="because">{{ current().because }}</p>
+          }
+          <button type="button" class="primary" (click)="next()">
+            {{ questionNumber() === total() ? 'See my score →' : 'Next question →' }}
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  @if (phase() === 'results') {
+    <div class="results">
+      @if (isNewBest()) {
+        <p class="eyebrow new-best">🎉 New personal best!</p>
+      }
+      <h2>{{ score() }} points</h2>
+      <p class="lede">
+        {{ correctCount() }} of {{ total() }} right, out of a possible {{ maxScore() }} points.
+      </p>
+
+      @if (best(); as b) {
+        <p class="best-banner">🏆 Best: <strong>{{ b.score }}</strong> points</p>
+      }
+
+      <p class="parent-note">{{ step().parentNote }}</p>
+
+      <div class="actions">
+        <button type="button" class="ghost" (click)="playAgain()">Play again 🔁</button>
+        <button type="button" class="primary" (click)="finishGame()">{{ step().completeLabel }}</button>
+      </div>
+    </div>
+  }
+</div>

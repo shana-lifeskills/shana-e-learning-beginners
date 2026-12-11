@@ -27,7 +27,7 @@ export interface StepViewEntry {
   /** Which of the player's continue handlers to run. Defaults to 'step'. */
   continueAs?: 'card' | 'storyTabs';
   /** Extra inputs this view needs from the player's context. */
-  context?: ('studentId' | 'moduleId')[];
+  context?: ('studentId' | 'moduleId' | 'lessonId')[];
 }
 
 export const STEP_VIEWS: Record<string, StepViewEntry> = {
@@ -133,6 +133,7 @@ export const STEP_VIEWS: Record<string, StepViewEntry> = {
   'module-outcome-confidence-link': { load: () => import('../module-outcome-confidence-link-step-view/module-outcome-confidence-link-step-view').then((m) => m.ModuleOutcomeConfidenceLinkStepView) },
   'money-match': { load: () => import('../money-match-step-view/money-match-step-view').then((m) => m.MoneyMatchStepView) },
   'money-myth-buster': { load: () => import('../money-myth-buster-step-view/money-myth-buster-step-view').then((m) => m.MoneyMythBusterStepView) },
+  'timed-quiz': { load: () => import('../timed-quiz-step-view/timed-quiz-step-view').then((m) => m.TimedQuizStepView), context: ['studentId', 'moduleId', 'lessonId'] },
   'multiple-choice': { load: () => import('../exercise-view/exercise-view').then((m) => m.ExerciseView), inputKey: 'exercise' },
   'needs-first-budget-challenge': { load: () => import('../needs-first-budget-challenge-step-view/needs-first-budget-challenge-step-view').then((m) => m.NeedsFirstBudgetChallengeStepView) },
   'needs-first-confidence-link': { load: () => import('../needs-first-confidence-link-step-view/needs-first-confidence-link-step-view').then((m) => m.NeedsFirstConfidenceLinkStepView) },

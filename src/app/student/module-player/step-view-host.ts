@@ -71,6 +71,7 @@ export class StepViewHost implements OnDestroy {
   readonly step = input.required<Exercise>();
   readonly studentId = input<string>('');
   readonly moduleId = input<string>('');
+  readonly lessonId = input<string>('');
 
   /** Forwarded from whichever of the step view's outputs fired. `continueAs`
    *  from the registry travels with it so the player knows which of its two
@@ -110,7 +111,11 @@ export class StepViewHost implements OnDestroy {
 
     ref.setInput(entry.inputKey ?? 'step', step);
     for (const key of entry.context ?? []) {
-      ref.setInput(key, key === 'studentId' ? this.studentId() : this.moduleId());
+      // A lookup rather than a ternary chain: adding another context key
+      // shouldn't mean re-reading a nested conditional to see what the
+      // fall-through case silently became.
+      const value = { studentId: this.studentId(), moduleId: this.moduleId(), lessonId: this.lessonId() }[key];
+      ref.setInput(key, value);
     }
 
     const continueAs = entry.continueAs ?? 'step';

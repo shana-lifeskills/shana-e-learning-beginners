@@ -14,6 +14,7 @@ export interface ExerciseOption {
  */
 export type ExerciseType =
   | 'multiple-choice'
+  | 'timed-quiz'
   | 'warmup-quiz'
   | 'warmup-voice-check'
   | 'brave-or-shy-warmup'
@@ -511,6 +512,37 @@ export interface MatchingPair {
   image: string;
   imageAlt: string;
   label: string;
+}
+
+
+/** One question in a timed quiz. */
+export interface TimedQuizQuestion {
+  id: string;
+  question: string;
+  options: { id: string; label: string }[];
+  /** Which `options.id` is right. */
+  correctOptionId: string;
+  /** Shown after answering — the reason matters more than the point. */
+  because?: string;
+}
+
+/**
+ * A Kahoot-style single-player quiz: one question at a time against a
+ * countdown, with points scaled by how fast the answer comes in.
+ *
+ * Single-player on purpose. A shared-screen race needs a backend session,
+ * a game PIN and websockets; this keeps the part that makes Kahoot fun —
+ * the clock and a score worth beating — without any of that.
+ */
+export interface TimedQuizStep extends BaseExercise {
+  type: 'timed-quiz';
+  title: string;
+  intro: string;
+  /** Seconds per question. Shorter is tenser; 20 suits most rounds. */
+  secondsPerQuestion: number;
+  questions: TimedQuizQuestion[];
+  parentNote: string;
+  completeLabel: string;
 }
 
 /**
@@ -7773,6 +7805,7 @@ export type Exercise =
   | WordBuilderGameStep
   | OddOneOutGameStep
   | PatternCompleteGameStep
+  | TimedQuizStep
   | CreativeProjectChallengeStep
   | SpotTheDifferenceWarmupStep
   | WeeklyAttentionChallengeStep

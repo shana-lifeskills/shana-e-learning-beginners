@@ -1,0 +1,186 @@
+@use '../../../assets/styles/variables' as v;
+
+$ink: #1f2d3d;
+$muted: #64748b;
+$line: #e4eaf1;
+
+.quiz {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.75rem;
+  background: #fff;
+  border: 1px solid $line;
+  border-radius: 1.25rem;
+}
+
+h2 { margin: 0 0 0.5rem; color: $ink; }
+h3.question { margin: 1.25rem 0; font-size: 1.4rem; color: $ink; line-height: 1.35; }
+.lede { margin: 0 0 1.25rem; color: $muted; line-height: 1.5; }
+.muted { color: $muted; font-weight: 400; }
+
+.rules {
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.25rem;
+  list-style: none;
+  border-radius: 0.85rem;
+  background: #f7fafc;
+
+  li { padding: 0.25rem 0; color: $ink; }
+}
+
+.best-banner {
+  margin: 0 0 1.5rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: 0.75rem;
+  background: #fff6e5;
+  color: #8a5a1b;
+
+  &.none { background: #f1f5f9; color: $muted; }
+}
+
+/* ---- play ---- */
+.meta {
+  display: flex;
+  justify-content: space-between;
+  color: $muted;
+  font-weight: 600;
+  font-size: 0.9rem;
+
+  .score { color: v.$color-coral; }
+}
+
+.timer {
+  height: 0.6rem;
+  margin-top: 0.6rem;
+  border-radius: 999px;
+  background: #eef2f7;
+  overflow: hidden;
+
+  .bar {
+    height: 100%;
+    background: v.$color-leaf;
+    // Matches the 100ms tick, so the bar slides rather than stepping.
+    transition: width 0.1s linear, background-color 0.3s ease;
+  }
+
+  &.urgent .bar { background: #e5484d; }
+  // Freezes mid-question so the remaining time is still readable while the
+  // answer is being explained.
+  &.stopped .bar { transition: none; }
+}
+
+.seconds {
+  margin: 0.35rem 0 0;
+  text-align: right;
+  font-weight: 700;
+  color: $muted;
+
+  &.urgent { color: #e5484d; }
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+
+  @media (max-width: 620px) { grid-template-columns: 1fr; }
+}
+
+.option {
+  padding: 1.1rem 1.25rem;
+  border: 2px solid $line;
+  border-radius: 0.9rem;
+  background: #fff;
+  color: $ink;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.08s ease, border-color 0.15s ease;
+
+  &:hover:not(:disabled) { border-color: v.$color-sky; transform: translateY(-1px); }
+
+  // After answering, the right one is always shown — a wrong guess should
+  // teach the answer, not just withhold the point.
+  &.right { border-color: #2e9e5b; background: #eaf7ef; }
+  &.wrong { border-color: #e5484d; background: #fdeced; }
+  &:disabled { cursor: default; }
+}
+
+.feedback {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid $line;
+}
+
+.verdict {
+  margin: 0 0 0.4rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+
+  &.good { color: #2e9e5b; }
+  &.bad { color: #e5484d; }
+  &.out { color: #8a5a1b; }
+}
+
+.because {
+  margin: 0 0 1.1rem;
+  color: $muted;
+  line-height: 1.5;
+}
+
+/* ---- results ---- */
+.results {
+  text-align: center;
+
+  h2 { font-size: 2.75rem; color: v.$color-coral; }
+}
+
+.eyebrow.new-best {
+  margin: 0 0 0.35rem;
+  font-weight: 700;
+  color: #2e9e5b;
+  letter-spacing: 0.02em;
+}
+
+.parent-note {
+  margin: 1.5rem 0;
+  padding: 0.9rem 1.1rem;
+  border-radius: 0.75rem;
+  background: #f7fafc;
+  color: $muted;
+  font-size: 0.92rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ---- buttons ---- */
+.primary {
+  padding: 0.85rem 1.5rem;
+  border: 0;
+  border-radius: 0.8rem;
+  background: v.$color-coral;
+  color: #fff;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ghost {
+  padding: 0.85rem 1.5rem;
+  border: 2px solid $line;
+  border-radius: 0.8rem;
+  background: #fff;
+  color: $ink;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+}

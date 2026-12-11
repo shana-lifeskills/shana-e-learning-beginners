@@ -124,6 +124,7 @@
               <app-step-view-host
                 [step]="exercise"
                 [studentId]="student().id"
+                [lessonId]="activeLessonId() ?? ''"
                 [moduleId]="module()!.id"
                 (continued)="onStepViewContinue($event)"
                 (submitted)="onShared($event)"
@@ -135,6 +136,7 @@
               <app-step-view-host
                 [step]="exercise"
                 [studentId]="student().id"
+                [lessonId]="activeLessonId() ?? ''"
                 [moduleId]="module()!.id"
                 (continued)="onStepViewContinue($event)"
                 (submitted)="onShared($event)"
