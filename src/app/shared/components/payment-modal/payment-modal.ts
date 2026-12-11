@@ -99,19 +99,65 @@ const MAX_POLL_ATTEMPTS = 20; // ~1 minute
 
 let inlineScriptPromise: Promise<void> | null = null;
 
-/** Lazily loads Paystack's Inline checkout script once per page load. */
+/**
+ * Lazily loads Paystack's Inline checkout script, once per page load.
+ *
+ * The promise is cached so concurrent callers share one <script> tag — but
+ * only while it is pending or resolved. A REJECTED promise is cleared,
+ * because caching it would mean a single flaky moment (dropped wifi, a
+ * blocker, a bad request) poisons checkout for the rest of the page's life:
+ * every later attempt would re-await the same rejection and "Try again"
+ * could never succeed, however good the connection became. The only way out
+ * would be a full refresh, which nobody thinks to do.
+ *
+ * The failed <script> is removed too, so the retry actually re-requests
+ * rather than reusing a tag the browser considers already handled.
+ */
 function loadPaystackInline(): Promise<void> {
   if (window.PaystackPop) return Promise.resolve();
   if (!inlineScriptPromise) {
-    inlineScriptPromise = new Promise((resolve, reject) => {
+    inlineScriptPromise = new Promise<void>((resolve, reject) => {
       const script = document.createElement('script');
       script.src = 'https://js.paystack.co/v1/inline.js';
       script.onload = () => resolve();
-      script.onerror = () => reject(new Error('Could not load the Paystack checkout script.'));
+      script.onerror = () => {
+        script.remove();
+        reject(new Error('PAYSTACK_SCRIPT_UNREACHABLE'));
+      };
       document.head.appendChild(script);
+    }).catch((err) => {
+      inlineScriptPromise = null;
+      throw err;
     });
   }
   return inlineScriptPromise;
+}
+
+/**
+ * Turns a failure into something a parent can act on.
+ *
+ * The old copy said "Could not start checkout. Please try again." whether
+ * the phone was offline, Paystack was unreachable, or the API genuinely
+ * refused the purchase — so there was no way to tell whether retrying would
+ * help or whether to call someone. An HttpErrorResponse with status 0 is
+ * the browser saying the request never left (offline, DNS, CORS, a dropped
+ * connection mid-flight); anything with a status reached a server.
+ */
+function checkoutErrorMessage(err: unknown, fallback = 'Could not start checkout. Please try again.'): string {
+  const http = err as { status?: number; error?: { message?: string } };
+
+  if (http?.error?.message) return http.error.message;
+
+  if (http?.status === 0) {
+    return "We couldn't reach the server. Check your internet connection and try again.";
+  }
+  if ((err as Error)?.message === 'PAYSTACK_SCRIPT_UNREACHABLE') {
+    return "We couldn't load the secure payment window. Check your connection and try again.";
+  }
+  if (typeof http?.status === 'number' && http.status >= 500) {
+    return 'Something went wrong on our side. Please try again in a moment.';
+  }
+  return fallback;
 }
 
 /**
@@ -382,7 +428,7 @@ export class PaymentModal {
           return loadPaystackInline().then(() => init);
         }),
         catchError((err) => {
-          this.fail(err?.error?.message ?? 'Could not start checkout. Please try again.');
+          this.fail(checkoutErrorMessage(err));
           return of(null);
         })
       )
@@ -453,7 +499,7 @@ export class PaymentModal {
       .post<MobileMoneyResponse>(`${this.apiUrl}/mobile-money/initiate`, body, { withCredentials: true })
       .pipe(
         catchError((err) => {
-          this.fail(err?.error?.message ?? 'Could not start the mobile money payment.');
+          this.fail(checkoutErrorMessage(err, 'Could not start the mobile money payment.'));
           return of(null);
         })
       )
@@ -491,7 +537,7 @@ export class PaymentModal {
       )
       .pipe(
         catchError((err) => {
-          this.fail(err?.error?.message ?? "That code didn't work — please try again.");
+          this.fail(checkoutErrorMessage(err, "That code didn't work — please try again."));
           return of(null);
         })
       )
