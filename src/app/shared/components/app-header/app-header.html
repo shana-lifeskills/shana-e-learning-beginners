@@ -35,6 +35,9 @@
               <strong>{{ u.firstName }} {{ u.lastName }}</strong>
               <small>{{ u.email }}</small>
             </div>
+            <button type="button" class="dropdown-item" (click)="changePassword()">
+              <span>🔑</span> Change password
+            </button>
             <button type="button" class="dropdown-item logout" (click)="logout()">
               <span>🚪</span> Log out
             </button>

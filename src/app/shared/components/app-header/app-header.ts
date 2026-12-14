@@ -38,6 +38,15 @@ export class AppHeader {
     this.menuOpen.update((open) => !open);
   }
 
+  /** The header is shared by every portal, so this is the one place every
+   *  role can reach the change-password screen. Before this it was routed
+   *  but unlinked: the only ways in were a forced staff handover or typing
+   *  the URL, which meant students could not change their password at all. */
+  changePassword(): void {
+    this.menuOpen.set(false);
+    this.router.navigate(['/change-password']);
+  }
+
   logout(): void {
     this.menuOpen.set(false);
     this.auth.logout();

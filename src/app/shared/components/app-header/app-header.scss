@@ -225,5 +225,8 @@
 
   &.logout {
     color: v.$color-coral;
+    // Separated from the items above it: signing out is the one action here
+    // that can't be undone with a second click.
+    border-top: 1px solid rgba(31, 45, 61, 0.08);
   }
 }
