@@ -64,6 +64,8 @@ export const routes: Routes = [
       { path: 'staff', loadComponent: () => import('./trainer/staff/staff').then((m) => m.StaffAdmin) },
       { path: 'modules', loadComponent: () => import('./trainer/module-list/module-list').then((m) => m.ModuleList) },
       { path: 'modules/new', loadComponent: () => import('./trainer/module-editor/module-editor').then((m) => m.ModuleEditor) },
+      // Staff walking a module as a child sees it. Read-only: see ModulePreview.
+      { path: 'modules/:id/preview', loadComponent: () => import('./trainer/module-preview/module-preview').then((m) => m.ModulePreview) },
       { path: 'chat', loadComponent: () => import('./shared/components/chat-panel/chat-panel').then((m) => m.ChatPanel) },
       { path: 'meetings', loadComponent: () => import('./shared/components/meetings-panel/meetings-panel').then((m) => m.MeetingsPanel) },
       { path: 'meeting/:id', loadComponent: () => import('./shared/components/meeting-room/meeting-room').then((m) => m.MeetingRoom) },

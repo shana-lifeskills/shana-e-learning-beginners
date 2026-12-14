@@ -63,13 +63,15 @@
   }
 
   <ng-template #moduleCard let-module>
-    <div class="module-card" [style.--accent]="module.themeColor">
+    <a class="module-card" [style.--accent]="module.themeColor"
+       [routerLink]="['/admin/modules', module.id, 'preview']">
       <span class="icon">{{ module.icon }}</span>
       <div class="info">
         <h3>{{ module.title }}</h3>
         <p>{{ module.description }}</p>
         <small>{{ lessonsLabel(module) }} • {{ exercisesLabel(module) }}</small>
       </div>
-    </div>
+      <span class="open-hint">Preview →</span>
+    </a>
   </ng-template>
 </div>

@@ -91,7 +91,9 @@ export class TimedQuizStepView implements OnDestroy {
 
   private loadBest(): void {
     const moduleId = this.moduleId();
-    if (!moduleId) return;
+    // No student means this is staff previewing the module: show the quiz
+    // exactly as a child sees it, but never read or write anyone's score.
+    if (!moduleId || !this.studentId()) return;
     this.http
       .get<{ exerciseId: string; values: { quiz?: { best?: QuizBest } } }[]>(
         `${environment.apiUrl}/progress/${moduleId}/my-submissions`,
@@ -196,7 +198,7 @@ export class TimedQuizStepView implements OnDestroy {
   private submitRun(): void {
     const moduleId = this.moduleId();
     const lessonId = this.lessonId();
-    if (!moduleId || !lessonId) return;
+    if (!moduleId || !lessonId || !this.studentId()) return;
 
     this.http
       .post<{ quiz?: { best?: QuizBest; isNewBest?: boolean } }>(

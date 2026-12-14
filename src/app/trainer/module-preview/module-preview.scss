@@ -1,0 +1,153 @@
+@use '../../../assets/styles/variables' as v;
+
+$ink: #0f2a3d;
+$muted: #64748b;
+$line: #e4eaf1;
+
+.preview { padding: 1.75rem; max-width: 60rem; margin: 0 auto; }
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.back-link { color: v.$color-sky; font-weight: 700; text-decoration: none; }
+
+/* Always visible, because the whole risk of this screen is a trainer
+   thinking they're looking at a student's real progress. */
+.preview-flag {
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: #fff4e0;
+  color: #8a5a1b;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.head {
+  display: flex;
+  gap: 1.1rem;
+  align-items: flex-start;
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+  background: #fff;
+  border: 1px solid $line;
+  border-radius: 1rem;
+
+  h1 { margin: 0 0 0.3rem; font-size: 1.6rem; color: $ink; }
+}
+
+.icon {
+  flex: 0 0 auto;
+  width: 3.25rem;
+  height: 3.25rem;
+  display: grid;
+  place-items: center;
+  border-radius: 0.9rem;
+  font-size: 1.6rem;
+}
+
+.lede { margin: 0; color: $muted; line-height: 1.5; }
+
+.lessons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.lesson-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid $line;
+  border-radius: 999px;
+  background: #fff;
+  color: $ink;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  .num {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: #eef2f7;
+    font-size: 0.78rem;
+  }
+
+  .count { color: $muted; font-weight: 500; }
+
+  &.on {
+    border-color: v.$color-sky;
+    background: #f2f8f9;
+
+    .num { background: v.$color-sky; color: #fff; }
+  }
+}
+
+.position {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0.9rem 1.25rem;
+  border-radius: 0.8rem 0.8rem 0 0;
+  background: #f7fafc;
+  border: 1px solid $line;
+  border-bottom: 0;
+
+  strong { color: $ink; }
+  span { color: $muted; font-size: 0.88rem; }
+}
+
+.stage {
+  padding: 1.5rem;
+  background: #fff;
+  border: 1px solid $line;
+  border-radius: 0 0 0.8rem 0.8rem;
+}
+
+/* The exercise type is what a trainer needs when reporting a problem with
+   a specific step, and it's invisible to the child. */
+.type-tag {
+  display: inline-block;
+  margin: 0 0 1rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: #eef2f7;
+  color: $muted;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.state { padding: 2.5rem 0; text-align: center; color: $muted; }
+
+.primary, .ghost {
+  padding: 0.75rem 1.4rem;
+  border-radius: 0.7rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+}
+
+.primary { border: 0; background: v.$color-sky; color: #fff; }
+.ghost { border: 1px solid $line; background: #fff; color: $ink; }
