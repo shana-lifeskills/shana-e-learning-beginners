@@ -37671,11 +37671,17 @@ export class SeedDataService {
     this.db.upsert(COLLECTIONS.modules, planningModule);
     this.db.upsert(COLLECTIONS.modules, strengthMatchModule);
     this.db.upsert(COLLECTIONS.modules, sortingGameModule);
+    // Fourth beginner game, so it lands in the free tier: a timed quiz is
+    // the strongest hook in the arcade and the one most worth letting an
+    // unpaid child try.
+    this.db.upsert(COLLECTIONS.modules, quickThinkQuizModule);
     this.db.upsert(COLLECTIONS.modules, solutionMatchGameModule);
     this.db.upsert(COLLECTIONS.modules, placeSortGameModule);
     this.db.upsert(COLLECTIONS.modules, sequenceOrderGameModule);
     this.db.upsert(COLLECTIONS.modules, wordBuilderGameModule);
     this.db.upsert(COLLECTIONS.modules, spellingScrambleGameModule);
+    // Fourth advanced game — same reasoning as Quick Think! above.
+    this.db.upsert(COLLECTIONS.modules, sharpMindQuizModule);
     this.db.upsert(COLLECTIONS.modules, oddOneOutGameModule);
     this.db.upsert(COLLECTIONS.modules, patternCompleteGameModule);
     this.db.upsert(COLLECTIONS.modules, hotColdSortModule);
@@ -37688,8 +37694,6 @@ export class SeedDataService {
     this.db.upsert(COLLECTIONS.modules, studyStepsModule);
     this.db.upsert(COLLECTIONS.modules, wordPowerModule);
     this.db.upsert(COLLECTIONS.modules, logicPatternsModule);
-    this.db.upsert(COLLECTIONS.modules, quickThinkQuizModule);
-    this.db.upsert(COLLECTIONS.modules, sharpMindQuizModule);
     this.db.upsert(COLLECTIONS.modules, empathyModule);
     this.db.upsert(COLLECTIONS.modules, respectModule);
     this.db.upsert(COLLECTIONS.modules, listeningModule);

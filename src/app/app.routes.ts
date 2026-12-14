@@ -9,6 +9,9 @@ export const routes: Routes = [
   { path: 'login', loadComponent: () => import('./auth/login/login').then((m) => m.Login) },
   { path: 'signup', loadComponent: () => import('./auth/signup/signup').then((m) => m.Signup) },
   { path: 'verify-email', loadComponent: () => import('./auth/verify-email/verify-email').then((m) => m.VerifyEmail) },
+  // Both public: whoever needs them cannot sign in by definition.
+  { path: 'forgot-password', loadComponent: () => import('./auth/forgot-password/forgot-password').then((m) => m.ForgotPassword) },
+  { path: 'reset-password', loadComponent: () => import('./auth/reset-password/reset-password').then((m) => m.ResetPassword) },
   // Outside the role sections on purpose: an account still holding a
   // temporary password is refused everywhere else by the API, so this has to
   // be reachable without passing a role guard.

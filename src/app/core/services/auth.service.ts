@@ -164,6 +164,31 @@ export class AuthService {
       );
   }
 
+  /**
+   * Asks for a reset link. Resolves the same way whether or not the address
+   * has an account — the backend answers identically on purpose, so the
+   * screen must not infer anything from the response either.
+   */
+  requestPasswordReset(email: string): Observable<string> {
+    return this.http
+      .post<{ message: string }>(`${this.apiUrl}/forgot-password`, { email: email.trim().toLowerCase() })
+      .pipe(
+        map((res) => res.message),
+        catchError((err) => throwError(() => new Error(this.friendlyError(err, 'change-password'))))
+      );
+  }
+
+  /** Finishes a reset using the token from the emailed link. No session is
+   *  issued; they sign in with the new password like anyone else. */
+  resetPassword(token: string, newPassword: string): Observable<string> {
+    return this.http
+      .post<{ message: string }>(`${this.apiUrl}/reset-password`, { token, newPassword })
+      .pipe(
+        map((res) => res.message),
+        catchError((err) => throwError(() => new Error(this.friendlyError(err, 'change-password'))))
+      );
+  }
+
   logout(): void {
     this.http.post(`${this.apiUrl}/logout`, {}, { withCredentials: true }).subscribe({
       complete: () => this.clearSession(),

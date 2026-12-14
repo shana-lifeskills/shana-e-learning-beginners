@@ -66,10 +66,6 @@ export class Login {
     this.showPassword.update((show) => !show);
   }
 
-  forgotPassword(): void {
-    this.sidekick.say('Ask your grown-up or trainer to help you reset it!', 'wave', 3500);
-  }
-
   submit(): void {
     if (this.form.invalid) {
       this.errorMessage.set('Please fill in your email and password to continue.');
