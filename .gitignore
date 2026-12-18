@@ -48,3 +48,12 @@ Thumbs.db
 # Environment variables
 .env
 .env.*
+
+# Video files — lesson clips are embedded from their source (see the
+# videoYoutubeUrl fields in seed-data.service.ts), never committed. A single
+# clip is tens of megabytes in every clone and every build, and hosting a
+# copy of someone else's film is not ours to do.
+*.mp4
+*.mov
+*.webm
+*.m4v
