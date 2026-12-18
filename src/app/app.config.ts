@@ -1,5 +1,6 @@
 import {
   ApplicationConfig,
+  ErrorHandler,
   inject,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
@@ -11,10 +12,14 @@ import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { subscriptionInterceptor } from './core/interceptors/subscription.interceptor';
 import { AuthService } from './core/services/auth.service';
+import { StaleDeployErrorHandler } from './core/stale-deploy-error-handler';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    // A tab left open across a deploy asks for chunk filenames that no
+    // longer exist; this reloads it once rather than leaving a dead screen.
+    { provide: ErrorHandler, useClass: StaleDeployErrorHandler },
     provideRouter(routes),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor, subscriptionInterceptor])),
     // No curriculum seeding happens here any more. Content used to be written
