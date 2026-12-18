@@ -49,7 +49,11 @@
                 ></iframe>
               } @else {
                 <button type="button" class="youtube-placeholder" (click)="playVideo()">
-                  <span>Click to play video</span>
+                  @if (youtubeThumbnailUrl(); as thumb) {
+                    <img class="youtube-thumb" [src]="thumb" alt="" aria-hidden="true" />
+                  }
+                  <span class="youtube-play-badge" aria-hidden="true">▶</span>
+                  <span class="youtube-play-label">Click to play video</span>
                 </button>
               }
             </div>

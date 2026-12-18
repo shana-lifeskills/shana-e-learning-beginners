@@ -70,6 +70,14 @@ export class StoryTabsStepView {
     return this.sanitizer.bypassSecurityTrustResourceUrl(`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`);
   });
 
+  /** YouTube's own still for the video. Shown behind the play badge so the
+   *  placeholder looks like a video waiting to start rather than the flat
+   *  grey rectangle it was, which read as broken rather than clickable. */
+  readonly youtubeThumbnailUrl = computed(() => {
+    const id = this.youtubeVideoId();
+    return id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : null;
+  });
+
   playVideo(): void {
     this.videoPlaying.set(true);
   }
