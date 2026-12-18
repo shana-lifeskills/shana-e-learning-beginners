@@ -553,6 +553,9 @@ export class SeedDataService {
               description:
                 'Kofi wants to spend his whole Saturday playing, but he also needs to help at home. He sits down, makes a simple plan for his day, and feels proud once he sees it all written out.',
               instruction: 'Watch or act out the scene, then explore the tabs below!',
+              // Our own story, so self-hosted like Magic Hands — there is no
+              // source to embed from. videoUrl is the plain <video> branch.
+              videoUrl: '/assets/videos/kofis-saturday-plan.mp4',
               discussionStarterQuestions: [
                 {
                   id: 'w3-starter-1',
