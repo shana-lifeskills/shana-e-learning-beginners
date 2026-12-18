@@ -246,6 +246,12 @@ export class SeedDataService {
               description:
                 'When Mirabel realizes she might be the only Madrigal family member without a magical gift, she discovers her own special contributions — her empathy, her resilience, and her love for others. This moment shows us that everyone has inner value, even without a visible talent.',
               instruction: 'Watch the short clip, then explore the tabs below!',
+              // Embedded from Disney's own channel rather than self-hosted: the
+              // clip is their copyright, and embedding is how they licence it
+              // for use elsewhere. It also costs no bandwidth and needs no file
+              // in the repo.
+              videoYoutubeUrl: 'https://www.youtube.com/watch?v=jKKrfr4To14',
+              videoDurationLabel: '3 minutes',
               discussionStarterQuestions: [
                 {
                   id: 'w1-starter-1',
@@ -19242,8 +19248,12 @@ export class SeedDataService {
               description:
                 "In this short scene from Disney's Encanto, Mirabel feels left out because she didn't receive a magical gift like the rest of her family. She wonders where she belongs and questions what makes her special.",
               instruction: 'Watch the short clip, then explore the tabs below!',
-              // Video is left blank for now, same as the beginners' Identity Week 1 story —
-              // it'll show the story-tabs placeholder frame until a clip is added.
+              // Embedded from Disney's own channel rather than self-hosted: the
+              // clip is their copyright, and embedding is how they licence it
+              // for use elsewhere. It also costs no bandwidth and needs no file
+              // in the repo.
+              videoYoutubeUrl: 'https://www.youtube.com/watch?v=jKKrfr4To14',
+              videoDurationLabel: '3 minutes',
               discussionStarterQuestions: [
                 {
                   id: 'w1-adv-starter-1',
