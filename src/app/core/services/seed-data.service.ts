@@ -407,6 +407,11 @@ export class SeedDataService {
               description:
                 'Junior loves drawing more than anything else. One day he makes a card for a classmate who is feeling sad — and it makes her smile instantly. Junior realizes his hands hold a little bit of magic: the power to make people happy.',
               instruction: 'Watch the short clip, then explore the tabs below!',
+              // Self-hosted rather than embedded: this is our own story, so
+              // there is no source to embed from. videoUrl (not
+              // videoYoutubeUrl) is the branch story-tabs uses for a plain
+              // <video> player.
+              videoUrl: '/assets/videos/magic-hands.mp4',
               discussionStarterQuestions: [
                 {
                   id: 'w2-starter-1',

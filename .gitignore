@@ -57,3 +57,8 @@ Thumbs.db
 *.mov
 *.webm
 *.m4v
+
+# ...except lesson clips we own and deliberately self-host. Kept to one
+# folder so the exception can't quietly widen: anything here is a video
+# somebody chose to ship, not one that wandered in.
+!src/assets/videos/**
