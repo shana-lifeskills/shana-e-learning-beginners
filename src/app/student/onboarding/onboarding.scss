@@ -302,3 +302,15 @@ app-friendly-alert {
     color: rgba(43, 45, 66, 0.65);
   }
 }
+
+/* Day / Month / Year sit on one line. Month takes the slack because its
+   labels are words, and the two number boxes only ever hold 2 or 4 digits. */
+.dob-row {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr 5.5rem;
+  gap: 0.5rem;
+
+  @media (max-width: 420px) {
+    grid-template-columns: 1fr;
+  }
+}

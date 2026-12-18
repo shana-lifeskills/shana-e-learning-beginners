@@ -87,6 +87,13 @@ export class Onboarding {
     surname: ['', [Validators.required, Validators.minLength(2)]],
     preferredName: [''],
     gender: ['', Validators.required],
+    // Split across three boxes because a parent often knows the age but not
+    // the exact date, and <input type="date"> is all-or-nothing: it cannot
+    // hold a year on its own. These three feed the dateOfBirth control
+    // below, which stays the single value everything downstream reads.
+    dobDay: [null as number | null, [Validators.required, Validators.min(1), Validators.max(31)]],
+    dobMonth: [null as number | null, [Validators.required, Validators.min(1), Validators.max(12)]],
+    dobYear: [null as number | null, [Validators.required, Validators.min(1990), Validators.max(new Date().getFullYear())]],
     dateOfBirth: ['', Validators.required],
     age: [null as number | null, [Validators.required, Validators.min(3), Validators.max(17)]],
     school: ['', Validators.required],
@@ -117,11 +124,29 @@ export class Onboarding {
   });
 
   constructor() {
+    // Day/month/year are what the parent edits; dateOfBirth is what the rest
+    // of the app reads. Rebuilt on every change so the two can never drift.
+    for (const control of [this.form.controls.dobDay, this.form.controls.dobMonth, this.form.controls.dobYear]) {
+      control.valueChanges.subscribe(() => this.syncDateOfBirth());
+    }
+
     // Prefill Age from the entered Date of birth — still freely editable
     // afterward in case the exact birthdate isn't known.
     this.form.controls.dateOfBirth.valueChanges.subscribe((dob) => {
       const age = calculateAge(dob);
       if (age !== null) this.form.controls.age.setValue(age);
+    });
+
+    // Age narrows the birth year to two candidates — this year minus the
+    // age, or one less if the birthday hasn't come round yet. Filling the
+    // likelier one saves the parent a box while leaving it editable, which
+    // is the honest version of "work out the date from the age": the day
+    // and month are still theirs to give, because nothing can infer them.
+    this.form.controls.age.valueChanges.subscribe((age) => {
+      if (age === null || age < 3 || age > 17) return;
+      if (this.form.controls.dobYear.value !== null) return; // never overwrite a typed year
+      this.form.controls.dobYear.setValue(new Date().getFullYear() - age, { emitEvent: false });
+      this.syncDateOfBirth();
     });
 
     // Signup already took a name and a date of birth; asking for them again
@@ -133,10 +158,48 @@ export class Onboarding {
       this.form.patchValue({
         firstName: user.firstName ?? '',
         surname: user.lastName ?? '',
-        dateOfBirth: (user as Student).dateOfBirth ?? '',
       });
+      const dob = (user as Student).dateOfBirth ?? '';
+      const [y, m, d] = dob.split('-').map((part) => Number(part));
+      if (y && m && d) {
+        this.form.patchValue({ dobYear: y, dobMonth: m, dobDay: d });
+      }
     }
   }
+
+  /**
+   * Assembles the three boxes into the yyyy-mm-dd the backend stores.
+   *
+   * Blank unless all three are present AND describe a real date, so 31
+   * February fails the required check rather than silently becoming 3 March
+   * the way `new Date(2016, 1, 31)` would.
+   */
+  private syncDateOfBirth(): void {
+    const d = this.form.controls.dobDay.value;
+    const m = this.form.controls.dobMonth.value;
+    const y = this.form.controls.dobYear.value;
+
+    if (!d || !m || !y) {
+      this.form.controls.dateOfBirth.setValue('');
+      return;
+    }
+    const candidate = new Date(y, m - 1, d);
+    const isRealDate =
+      candidate.getFullYear() === y && candidate.getMonth() === m - 1 && candidate.getDate() === d;
+    if (!isRealDate || candidate > new Date()) {
+      this.form.controls.dateOfBirth.setValue('');
+      return;
+    }
+    const pad = (n: number) => String(n).padStart(2, '0');
+    this.form.controls.dateOfBirth.setValue(`${y}-${pad(m)}-${pad(d)}`);
+  }
+
+  readonly currentYear = new Date().getFullYear();
+
+  readonly MONTHS = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ];
 
   toggleHearAbout(id: string): void {
     const next = new Set(this.selectedHearAbout());
@@ -152,7 +215,7 @@ export class Onboarding {
   private stepControlNames(step: number): string[] {
     switch (step) {
       case 0:
-        return ['firstName', 'surname', 'gender', 'dateOfBirth', 'age', 'school', 'gradeClass', 'country'];
+        return ['firstName', 'surname', 'gender', 'dobDay', 'dobMonth', 'dobYear', 'dateOfBirth', 'age', 'school', 'gradeClass', 'country'];
       case 1:
         return ['parentGuardianName', 'parentPhone', 'parentWhatsapp'];
       case 2:

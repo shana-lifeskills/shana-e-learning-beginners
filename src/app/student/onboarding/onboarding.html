@@ -71,10 +71,39 @@
 
         <div class="field-row">
           <div class="mb-2">
-            <label class="form-label" for="dateOfBirth">Date of birth *</label>
-            <input id="dateOfBirth" type="date" class="form-control" formControlName="dateOfBirth" />
-            @if (fieldInvalid('dateOfBirth')) {
-              <small class="field-error">Please enter a date of birth.</small>
+            <span class="form-label">Date of birth *</span>
+            <div class="dob-row">
+              <input
+                id="dobDay"
+                type="number"
+                min="1"
+                max="31"
+                class="form-control dob-day"
+                formControlName="dobDay"
+                placeholder="Day"
+                aria-label="Day of birth"
+              />
+              <select id="dobMonth" class="form-control dob-month" formControlName="dobMonth" aria-label="Month of birth">
+                <option [ngValue]="null" disabled>Month</option>
+                @for (month of MONTHS; track month; let i = $index) {
+                  <option [ngValue]="i + 1">{{ month }}</option>
+                }
+              </select>
+              <input
+                id="dobYear"
+                type="number"
+                min="1990"
+                [max]="currentYear"
+                class="form-control dob-year"
+                formControlName="dobYear"
+                placeholder="Year"
+                aria-label="Year of birth"
+              />
+            </div>
+            @if (fieldInvalid('dobDay') || fieldInvalid('dobMonth') || fieldInvalid('dobYear')) {
+              <small class="field-error">Please enter the day, month and year.</small>
+            } @else if (fieldInvalid('dateOfBirth')) {
+              <small class="field-error">That date doesn't exist — please check it.</small>
             }
           </div>
           <div class="mb-2">
